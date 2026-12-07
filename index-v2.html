@@ -1,0 +1,4098 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passeio do Cavalo — Laboratório de Neuroevolução v2 (Caça a Caminhos Exclusivos)</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET — LABORATÓRIO CIENTÍFICO ESCURO (SLATE / ESMERALDA / CIANO / ÂMBAR / VIOLETA)
+       ========================================================================== */
+    :root {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-panel-elev: #172033;
+      --bg-inset: #090e1a;
+      --border: #1f2d46;
+      --border-strong: #2e4369;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.16);
+      --cyan: #06b6d4;
+      --cyan-dim: rgba(6, 182, 212, 0.16);
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-dim: rgba(245, 158, 11, 0.16);
+      --violet: #8b5cf6;
+      --violet-dim: rgba(139, 92, 246, 0.16);
+      --rose: #f43f5e;
+      --rose-dim: rgba(244, 63, 94, 0.16);
+      --orange: #f97316;
+      --orange-dim: rgba(249, 115, 22, 0.16);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.36);
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: radial-gradient(circle at 12% 6%, #142038 0%, var(--bg-app) 45%, #060a14 100%);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-inset); }
+    ::-webkit-scrollbar-thumb { background: #263754; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #37507a; }
+
+    /* ==========================================================================
+       HEADER & META DE CAMINHOS EXCLUSIVOS
+       ========================================================================== */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 20px;
+      background: rgba(17, 24, 39, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(139, 92, 246, 0.24));
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      color: var(--emerald);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.16);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.04rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--bg-panel-elev);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill strong { color: var(--text-primary); }
+    .pill.emerald { border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; background: var(--emerald-dim); }
+    .pill.cyan { border-color: rgba(6, 182, 212, 0.4); color: #67e8f9; background: var(--cyan-dim); }
+    .pill.amber { border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; background: var(--amber-dim); }
+    .pill.violet { border-color: rgba(139, 92, 246, 0.45); color: #c4b5fd; background: var(--violet-dim); }
+
+    /* Barra de Meta de Caminhos Exclusivos */
+    .goal-strip {
+      max-width: 1640px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+
+    .goal-card {
+      background: linear-gradient(90deg, rgba(17, 24, 39, 0.96), rgba(23, 32, 51, 0.96));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .goal-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .goal-input-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+    }
+
+    .goal-input-group label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--amber-bright);
+    }
+
+    .goal-input-group input[type="number"] {
+      width: 72px;
+      background: var(--bg-panel-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      text-align: center;
+      outline: none;
+    }
+
+    .goal-input-group input[type="number"]:focus {
+      border-color: var(--amber-bright);
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.22);
+    }
+
+    .goal-progress-wrap {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .goal-progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .goal-progress-header span:first-child { color: var(--text-primary); }
+    .goal-progress-header span:last-child { color: var(--amber-bright); font-family: var(--font-mono); }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald), var(--amber-bright));
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    /* ==========================================================================
+       BANNER PERSISTENTE DE META CONCLUÍDA
+       ========================================================================== */
+    .victory-banner {
+      display: none;
+      max-width: 1640px;
+      margin: 12px auto 0;
+      padding: 0 20px;
+    }
+
+    .victory-banner.visible { display: block; }
+
+    .victory-banner-inner {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.22), rgba(16, 185, 129, 0.18));
+      border: 1px solid rgba(251, 191, 36, 0.58);
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* ==========================================================================
+       LAYOUT PRINCIPAL (2 COLUNAS RESPONSIVAS)
+       ========================================================================== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 530px) minmax(0, 1fr);
+      gap: 18px;
+      padding: 16px 20px 28px;
+      max-width: 1640px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .main-grid { grid-template-columns: 1fr; padding: 14px; }
+      .goal-strip, .victory-banner { padding: 0 14px; }
+    }
+
+    .col-left, .col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* ==========================================================================
+       CARDS & BOTÕES
+       ========================================================================== */
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(23, 32, 51, 0.6);
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .card-title .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .card-title .dot.cyan { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .card-title .dot.amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .card-title .dot.violet { background: var(--violet); box-shadow: 0 0 8px var(--violet); }
+
+    .card-body { padding: 14px 16px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel-elev);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) { background: #1e2c46; border-color: #425e8c; transform: translateY(-1px); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: #34d399;
+      color: #03150e;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #10b981, #34d399); }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      border-color: #fbbf24;
+      color: #1c1002;
+    }
+    .btn-warning:hover:not(:disabled) { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+
+    .btn-cyan {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: rgba(6, 182, 212, 0.45);
+      color: #67e8f9;
+    }
+    .btn-cyan:hover:not(:disabled) { background: rgba(6, 182, 212, 0.26); }
+
+    .btn-violet {
+      background: rgba(139, 92, 246, 0.16);
+      border-color: rgba(139, 92, 246, 0.48);
+      color: #ddd6fe;
+    }
+    .btn-violet:hover:not(:disabled) { background: rgba(139, 92, 246, 0.28); }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.42);
+      color: #fda4af;
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(244, 63, 94, 0.24); }
+
+    .btn-sm { padding: 5px 10px; font-size: 0.75rem; }
+    .btn-icon { padding: 6px 9px; min-width: 32px; }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .segmented button:hover { color: var(--text-primary); }
+    .segmented button.active {
+      background: var(--cyan-dim);
+      color: #67e8f9;
+      box-shadow: inset 0 0 0 1px rgba(6, 182, 212, 0.42);
+    }
+
+    /* ==========================================================================
+       TABULEIRO 8×8 & INSPEÇÃO PASSO A PASSO
+       ========================================================================== */
+    .board-hint {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .board-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-strong);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .board-wrapper canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .inspector-box {
+      margin-top: 13px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+    }
+
+    .inspector-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inspector-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .inspector-step-label {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-primary);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: #1e2d47;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid #ecfeff;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(6, 182, 212, 0.6);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid #ecfeff;
+      cursor: pointer;
+    }
+
+    .candidate-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .cand-chip {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--bg-panel-elev);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .cand-chip:hover { border-color: var(--cyan); color: var(--text-primary); }
+    .cand-chip.chosen {
+      background: var(--emerald-dim);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+    .cand-chip.previewing {
+      box-shadow: 0 0 0 2px var(--amber-bright);
+      border-color: var(--amber-bright);
+      color: #fde68a;
+    }
+
+    /* ==========================================================================
+       REDE NEURAL VISUALIZADOR
+       ========================================================================== */
+    .nn-summary-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .stat-badge {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+
+    .stat-badge.active { background: var(--emerald-dim); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+    .stat-badge.sat { background: var(--amber-dim); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    .stat-badge.off { background: rgba(100, 116, 139, 0.2); border-color: rgba(100, 116, 139, 0.4); color: #cbd5e1; }
+
+    .nn-canvas-wrap {
+      width: 100%;
+      height: 290px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .nn-canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    .nn-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      align-items: center;
+    }
+
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    .diag-banner {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.79rem;
+      border: 1px solid var(--border);
+      background: rgba(6, 182, 212, 0.08);
+      color: #bae6fd;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .diag-banner.good { background: var(--emerald-dim); border-color: rgba(16, 185, 129, 0.35); color: #a7f3d0; }
+    .diag-banner.warn { background: var(--amber-dim); border-color: rgba(245, 158, 11, 0.4); color: #fde68a; }
+    .diag-banner.limit { background: var(--orange-dim); border-color: rgba(249, 115, 22, 0.4); color: #fed7aa; }
+
+    /* ==========================================================================
+       KPIs, TENDÊNCIA & GRÁFICO DE EVOLUÇÃO
+       ========================================================================== */
+    .trend-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      margin-bottom: 12px;
+    }
+
+    .trend-left { display: flex; align-items: center; gap: 10px; }
+    .trend-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+    .trend-status { font-size: 0.87rem; font-weight: 700; }
+    .trend-desc { font-size: 0.76rem; color: var(--text-secondary); }
+
+    .trend-banner.fast { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.1); }
+    .trend-banner.fast .trend-dot { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .trend-banner.fast .trend-status { color: #6ee7b7; }
+
+    .trend-banner.evolving { border-color: rgba(6, 182, 212, 0.45); background: rgba(6, 182, 212, 0.1); }
+    .trend-banner.evolving .trend-dot { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+    .trend-banner.evolving .trend-status { color: #67e8f9; }
+
+    .trend-banner.stable { border-color: rgba(148, 163, 184, 0.35); background: rgba(148, 163, 184, 0.08); }
+    .trend-banner.stable .trend-dot { background: #94a3b8; }
+    .trend-banner.stable .trend-status { color: #e2e8f0; }
+
+    .trend-banner.stagnating { border-color: rgba(249, 115, 22, 0.5); background: rgba(249, 115, 22, 0.11); }
+    .trend-banner.stagnating .trend-dot { background: var(--orange); box-shadow: 0 0 10px var(--orange); }
+    .trend-banner.stagnating .trend-status { color: #fdba74; }
+
+    .trend-banner.wave { border-color: rgba(244, 63, 94, 0.55); background: rgba(244, 63, 94, 0.12); }
+    .trend-banner.wave .trend-dot { background: var(--rose); box-shadow: 0 0 10px var(--rose); }
+    .trend-banner.wave .trend-status { color: #fda4af; }
+
+    .trend-banner.done { border-color: rgba(251, 191, 36, 0.65); background: rgba(245, 158, 11, 0.15); }
+    .trend-banner.done .trend-dot { background: var(--amber-bright); box-shadow: 0 0 12px var(--amber-bright); }
+    .trend-banner.done .trend-status { color: #fde68a; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 820px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .kpi-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+    }
+
+    .kpi-label {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 3px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-value.amber { color: var(--amber-bright); }
+    .kpi-value.cyan { color: #22d3ee; }
+    .kpi-value.emerald { color: #34d399; }
+    .kpi-value.rose { color: #fb7185; }
+    .kpi-value.violet { color: #c4b5fd; }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 205px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .chart-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(9, 14, 26, 0.95);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.73rem;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      display: none;
+      z-index: 10;
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       PAINEL ANALÍTICO COM 4 ABAS (FEED, RANKINGS & GALERIA)
+       ========================================================================== */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 10px 14px 0;
+      background: rgba(23, 32, 51, 0.55);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 13px;
+      border-radius: 8px 8px 0 0;
+      font-size: 0.79rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.03); }
+    .tab-btn.active {
+      background: var(--bg-panel);
+      color: var(--cyan);
+      border-color: var(--border);
+      position: relative;
+      top: 1px;
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: var(--bg-inset);
+      color: var(--text-secondary);
+    }
+
+    .tab-btn.active .tab-count {
+      background: var(--cyan-dim);
+      color: #67e8f9;
+    }
+
+    .tab-panel { display: none; padding: 14px 16px; }
+    .tab-panel.active { display: block; }
+
+    .tab-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    /* Feed Cronológico */
+    .feed-list {
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+
+    .feed-item {
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .feed-item.discovery {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(16, 185, 129, 0.1));
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fef3c7;
+      cursor: pointer;
+    }
+    .feed-item.discovery:hover { border-color: var(--amber-bright); }
+
+    .feed-item.wave {
+      background: rgba(244, 63, 94, 0.09);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fecdd3;
+    }
+
+    .feed-item.summary {
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    /* Tabelas de Ranking */
+    .table-wrap {
+      max-height: 280px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.77rem;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.data-table thead {
+      position: sticky;
+      top: 0;
+      background: #141e33;
+      z-index: 2;
+    }
+
+    table.data-table th {
+      text-align: left;
+      padding: 8px 10px;
+      color: var(--text-secondary);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-sans);
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    table.data-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid rgba(31, 45, 70, 0.55);
+      color: var(--text-primary);
+    }
+
+    table.data-table tr:hover td { background: rgba(255, 255, 255, 0.03); }
+
+    .rank-medal { font-weight: 800; }
+    .rank-1 { color: #fbbf24; }
+    .rank-2 { color: #cbd5e1; }
+    .rank-3 { color: #fb923c; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 0.67rem;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tag.amber { background: var(--amber-dim); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .tag.emerald { background: var(--emerald-dim); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .tag.rose { background: var(--rose-dim); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.45); }
+    .tag.violet { background: var(--violet-dim); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.45); }
+    .tag.muted { background: rgba(100, 116, 139, 0.16); color: #cbd5e1; border: 1px solid rgba(100, 116, 139, 0.35); }
+
+    /* Galeria de Caminhos Campeões */
+    .paths-grid {
+      max-height: 280px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .path-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .path-card:hover {
+      border-color: var(--cyan);
+      background: #0f172a;
+      transform: translateY(-1px);
+    }
+
+    .path-card.selected {
+      border-color: var(--amber-bright);
+      background: rgba(245, 158, 11, 0.1);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.4);
+    }
+
+    .path-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .path-card-meta {
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .path-card-diff {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: #67e8f9;
+    }
+
+    /* ==========================================================================
+       LABORATÓRIO DE ARQUITETURA (RETRÁTIL)
+       ========================================================================== */
+    .lab-toggle-btn {
+      width: 100%;
+      background: rgba(23, 32, 51, 0.6);
+      border: none;
+      color: var(--text-primary);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-family: var(--font-sans);
+    }
+    .lab-toggle-btn:hover { background: rgba(30, 43, 68, 0.75); }
+
+    .lab-content { display: none; padding: 14px 16px; border-top: 1px solid var(--border); }
+    .lab-content.open { display: block; }
+
+    .lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 720px) { .lab-grid { grid-template-columns: 1fr; } }
+
+    .lab-section {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .lab-section h4 {
+      font-size: 0.76rem;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .form-row { margin-bottom: 10px; }
+    .form-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+    .form-row label strong { color: var(--text-primary); font-family: var(--font-mono); }
+
+    .feature-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-item input { accent-color: var(--emerald); width: 15px; height: 15px; cursor: pointer; }
+    .check-item span small { display: block; font-size: 0.66rem; color: var(--text-muted); }
+
+    .lab-footer {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pending-note { font-size: 0.75rem; color: var(--amber-bright); display: none; }
+    .pending-note.visible { display: inline-block; }
+
+    /* ==========================================================================
+       MODAIS & TOAST
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    .modal-box.wide { max-width: 1080px; }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(23, 32, 51, 0.75);
+    }
+    .modal-header.victory {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.24), rgba(16, 185, 129, 0.2));
+      border-bottom-color: rgba(251, 191, 36, 0.45);
+    }
+    .modal-body { padding: 18px; }
+
+    .victory-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 640px) { .victory-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .nn-modal-canvas-wrap {
+      width: 100%;
+      height: 430px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .nn-modal-canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 10px 15px;
+      border-radius: var(--radius-sm);
+      background: #172338;
+      border: 1px solid var(--cyan);
+      color: var(--text-primary);
+      font-size: 0.81rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       CABEÇALHO PRINCIPAL
+       ====================================================================== -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">♞</div>
+      <div>
+        <h1>Passeio do Cavalo — Laboratório de Neuroevolução v2</h1>
+        <p>Caça a Caminhos Exclusivos · 100 Cavalos / Geração · Linhagens &amp; Bônus Progressivo</p>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="pill cyan">Origem: <strong id="hdrOrigin">A1</strong></span>
+      <span class="pill emerald">Topologia: <strong id="hdrTopology">7 → 8 → 1</strong></span>
+      <span class="pill violet">Genes: <strong id="hdrGenes">73</strong></span>
+      <span class="pill">Tempo: <strong id="hdrTime">00:00.0</strong></span>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       BARRA DE META DE CAMINHOS EXCLUSIVOS
+       ====================================================================== -->
+  <section class="goal-strip">
+    <div class="goal-card">
+      <div class="goal-left">
+        <div class="goal-input-group">
+          <label for="inputGoal">🎯 Meta de Caminhos Exclusivos:</label>
+          <input type="number" id="inputGoal" min="1" max="500" value="10" />
+        </div>
+        <span class="pill amber" id="goalStatusPill">0 / 10 encontrados</span>
+      </div>
+      <div class="goal-progress-wrap">
+        <div class="goal-progress-header">
+          <span id="goalProgressText">Caminhos Exclusivos: 0 / 10</span>
+          <span id="goalProgressPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="goalProgressBar"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       BANNER PERSISTENTE DE META CONCLUÍDA
+       ====================================================================== -->
+  <section id="victoryBanner" class="victory-banner" role="status">
+    <div class="victory-banner-inner">
+      <div style="display:flex; align-items:center; gap:10px; font-size:0.88rem;">
+        <span style="font-size:1.45rem;">🏆</span>
+        <div id="victoryBannerText"><strong>META CONCLUÍDA!</strong></div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="btn btn-warning btn-sm" id="btnBannerModal">Ver Relatório Final</button>
+        <button class="btn btn-primary btn-sm" id="btnBannerContinue">+5 na Meta e Continuar Caça</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       LAYOUT PRINCIPAL EM 2 COLUNAS
+       ====================================================================== -->
+  <main class="main-grid">
+
+    <!-- COLUNA ESQUERDA: TABULEIRO 8×8 + CONTROLES + INSPEÇÃO -->
+    <section class="col-left">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="dot"></span>
+            <span>Tabuleiro 8×8 — Inspeção &amp; Trajeto</span>
+          </div>
+          <span class="pill" id="boardHorseBadge">Origem A1 · Pronto</span>
+        </div>
+
+        <div class="card-body">
+          <div class="board-hint">
+            <span id="boardHintText">Clique em qualquer casa (enquanto pausado) para definir a origem.</span>
+            <span class="pill" id="boardProgressPill">1 / 64</span>
+          </div>
+
+          <div class="board-wrapper">
+            <canvas id="boardCanvas" aria-label="Tabuleiro de xadrez 8x8"></canvas>
+          </div>
+
+          <!-- Controles principais -->
+          <div class="controls-row">
+            <div class="controls-group">
+              <button class="btn btn-primary" id="btnStartPause">▶ Iniciar Caça</button>
+              <button class="btn" id="btnStepGen" title="Executar 1 geração de 100 cavalos">+1 Geração</button>
+              <button class="btn btn-danger" id="btnReset">↺ Resetar</button>
+            </div>
+            <div class="segmented" role="group" aria-label="Velocidade da simulação">
+              <button data-speed="slow" id="spdSlow">Lento</button>
+              <button data-speed="fast" id="spdFast" class="active">Rápido</button>
+              <button data-speed="turbo5" id="spdTurbo5">Turbo 5x</button>
+              <button data-speed="turbo20" id="spdTurbo20">Turbo 20x</button>
+            </div>
+          </div>
+
+          <!-- Inspeção Passo a Passo -->
+          <div class="inspector-box">
+            <div class="inspector-top">
+              <span class="inspector-title">Inspeção Passo a Passo &amp; Notas da IA</span>
+              <span class="inspector-step-label" id="inspectStepLabel">Passo 1 / 1 (A1)</span>
+            </div>
+
+            <div style="margin-bottom:9px;">
+              <input type="range" id="stepSlider" min="1" max="1" value="1" />
+            </div>
+
+            <div class="controls-row" style="margin-top:0;">
+              <div class="controls-group">
+                <button class="btn btn-sm btn-icon" id="btnFirstStep" title="Primeiro passo">⏮</button>
+                <button class="btn btn-sm btn-icon" id="btnPrevStep" title="Passo anterior">◀</button>
+                <button class="btn btn-sm btn-cyan" id="btnPlayReplay">▶ Animar</button>
+                <button class="btn btn-sm btn-icon" id="btnNextStep" title="Próximo passo">▶</button>
+                <button class="btn btn-sm btn-icon" id="btnLastStep" title="Último passo">⏭</button>
+              </div>
+              <label style="font-size:0.73rem; color:var(--text-secondary); display:flex; align-items:center; gap:5px; cursor:pointer;">
+                <input type="checkbox" id="chkShowScores" checked style="accent-color:var(--cyan);" />
+                Notas no tabuleiro
+              </label>
+            </div>
+
+            <div class="candidate-strip" id="candidateStrip">
+              <span style="font-size:0.73rem; color:var(--text-muted);">Clique numa casa candidata no tabuleiro ou abaixo para ver por que a rede deu nota menor/maior.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUNA DIREITA: REDE NEURAL + KPIs/GRÁFICO + 4 ABAS ANALÍTICAS + LAB -->
+    <section class="col-right">
+
+      <!-- 1. JANELA VISUAL E DIAGNÓSTICA DA REDE NEURAL -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="dot cyan"></span>
+            <span>Rede Neural &amp; Diagnóstico de Neurônios</span>
+          </div>
+          <div class="nn-summary-chips">
+            <span class="stat-badge active" id="nnActiveCount">Ativos: —</span>
+            <span class="stat-badge sat" id="nnSatCount">SAT: —</span>
+            <span class="stat-badge off" id="nnOffCount">OFF: —</span>
+            <button class="btn btn-sm btn-cyan" id="btnExpandNN">⤢ Expandir</button>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="nn-canvas-wrap">
+            <canvas id="nnCanvas"></canvas>
+          </div>
+
+          <div class="nn-legend">
+            <span class="legend-item"><span class="swatch" style="background:#06b6d4"></span>Ativ. −1</span>
+            <span class="legend-item"><span class="swatch" style="background:#334155"></span>0</span>
+            <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Ativ. +1</span>
+            <span class="legend-item"><span class="swatch" style="background:#34d399; height:3px; width:13px;"></span>Peso +</span>
+            <span class="legend-item"><span class="swatch" style="background:#fb7185; height:3px; width:13px;"></span>Peso −</span>
+            <span class="legend-item"><span class="swatch" style="border:1.5px dashed #fbbf24; background:transparent;"></span>SAT (σ&lt;0.05)</span>
+            <span class="legend-item"><span class="swatch" style="background:#475569; opacity:0.5;"></span>OFF (&lt;2%)</span>
+          </div>
+
+          <div class="diag-banner" id="nnDiagBanner">
+            <span>🧠</span>
+            <span id="nnDiagText">Inicie o treino para avaliar a contribuição efetiva (|w_out| × σ) de cada neurônio e a importância das 7 entradas.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. TENDÊNCIA GLOBAL, 6 KPIs E GRÁFICO DE EVOLUÇÃO -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="dot amber"></span>
+            <span>Painel Global de Evolução &amp; Descobertas</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="pill" id="badgeMutRate">Mutação: <strong>12%</strong></span>
+            <span class="pill" id="badgeWaves">Ondas Diversidade: <strong>0</strong></span>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="trend-banner stable" id="trendBanner">
+            <div class="trend-left">
+              <span class="trend-dot"></span>
+              <div>
+                <div class="trend-status" id="trendStatus">Aguardando Início</div>
+                <div class="trend-desc" id="trendDesc">100 cavalos (Linhagens #1 a #100) nascerão com pesos 100% aleatórios na Geração 1.</div>
+              </div>
+            </div>
+            <span class="pill" id="trendStagBadge">Sem descoberta: 0g</span>
+          </div>
+
+          <!-- 6 Cards KPI -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Geração Atual</div>
+              <div class="kpi-value" id="kpiGen">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Caminhos Exclusivos</div>
+              <div class="kpi-value amber" id="kpiExclusive">0 / 10</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Repetidos Bloq.</div>
+              <div class="kpi-value rose" id="kpiDuplicates">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Recorde Passos</div>
+              <div class="kpi-value emerald" id="kpiRecord">0 / 64</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Média Global (100)</div>
+              <div class="kpi-value cyan" id="kpiMean">0.0 / 64</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Líder Ranking</div>
+              <div class="kpi-value violet" id="kpiLeader">—</div>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <canvas id="chartCanvas"></canvas>
+            <div class="chart-tooltip" id="chartTooltip"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. PAINEL ANALÍTICO COM 4 ABAS -->
+      <div class="card">
+        <div class="tabs-bar" role="tablist">
+          <button class="tab-btn active" data-tab="feed" role="tab">
+            Relatório em Tempo Real <span class="tab-count" id="tabCountFeed">0</span>
+          </button>
+          <button class="tab-btn" data-tab="lineages" role="tab">
+            Ranking de Cavalos (Linhagens) <span class="tab-count" id="tabCountLineages">0</span>
+          </button>
+          <button class="tab-btn" data-tab="generations" role="tab">
+            Ranking de Gerações <span class="tab-count" id="tabCountGens">0</span>
+          </button>
+          <button class="tab-btn" data-tab="gallery" role="tab">
+            Histórico de Caminhos Campeões <span class="tab-count" id="tabCountGallery">0</span>
+          </button>
+        </div>
+
+        <!-- ABA 1: RELATÓRIO EM TEMPO REAL -->
+        <div class="tab-panel active" id="panel-feed">
+          <div class="tab-toolbar">
+            <div class="segmented" role="group" aria-label="Filtro do relatório">
+              <button id="btnFilterAll" class="active">Todos</button>
+              <button id="btnFilterOnlyNew">Apenas Novos Caminhos</button>
+            </div>
+            <span style="font-size:0.73rem; color:var(--text-muted);">Clique em qualquer descoberta para inspecioná-la no tabuleiro</span>
+          </div>
+          <div class="feed-list" id="feedList">
+            <div class="feed-item summary">Nenhuma geração executada ainda. Clique em "Iniciar Caça" ou "+1 Geração".</div>
+          </div>
+        </div>
+
+        <!-- ABA 2: RANKING DE CAVALOS (LINHAGENS) -->
+        <div class="tab-panel" id="panel-lineages">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Cavalo / Linhagem</th>
+                  <th>Caminhos Exclusivos</th>
+                  <th>Bônus Acumulado</th>
+                  <th>Gerações com Vitória</th>
+                  <th>Última Gen Ativa</th>
+                </tr>
+              </thead>
+              <tbody id="lineageTableBody">
+                <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:14px;">Nenhum caminho exclusivo encontrado ainda.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ABA 3: RANKING DE GERAÇÕES -->
+        <div class="tab-panel" id="panel-generations">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Geração</th>
+                  <th>Novos Caminhos</th>
+                  <th>Repetidos Bloq.</th>
+                  <th>Pontos Bônus</th>
+                  <th>Média Passos</th>
+                </tr>
+              </thead>
+              <tbody id="genRankTableBody">
+                <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:14px;">Nenhuma geração com descobertas ainda.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ABA 4: HISTÓRICO DE CAMINHOS CAMPEÕES -->
+        <div class="tab-panel" id="panel-gallery">
+          <div class="tab-toolbar">
+            <span style="font-size:0.75rem; color:var(--text-secondary);">Clique em qualquer caminho salvo para carregar o trajeto e a rede neural dele.</span>
+            <button class="btn btn-sm btn-violet" id="btnExportJson">⬇ Exportar Histórico (JSON)</button>
+          </div>
+          <div class="paths-grid" id="pathsGrid">
+            <div style="grid-column:1/-1; text-align:center; color:var(--text-muted); font-size:0.78rem; padding:18px;">
+              Os caminhos exclusivos de 64 passos aparecerão aqui conforme forem descobertos.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. LABORATÓRIO DE ARQUITETURA (RETRÁTIL) -->
+      <div class="card">
+        <button class="lab-toggle-btn" id="btnToggleLab" aria-expanded="false">
+          <div class="card-title">
+            <span class="dot violet"></span>
+            <span>Laboratório de Arquitetura da Rede Neural</span>
+          </div>
+          <span style="font-size:0.78rem; color:var(--text-secondary);" id="labToggleArrow">▼ Expandir configurações</span>
+        </button>
+
+        <div class="lab-content" id="labContent">
+          <div class="lab-grid">
+            <div class="lab-section">
+              <h4>Camadas Ocultas (tanh)</h4>
+              <div class="form-row">
+                <label>Quantidade de Camadas Ocultas:</label>
+                <div class="segmented" style="width:100%;">
+                  <button id="btnLayer1" class="active" style="flex:1;">1 Camada Oculta</button>
+                  <button id="btnLayer2" style="flex:1;">2 Camadas Ocultas</button>
+                </div>
+              </div>
+              <div class="form-row">
+                <label>Neurônios — Oculta 1: <strong id="lblH1">8</strong></label>
+                <input type="range" id="rngH1" min="2" max="16" value="8" />
+              </div>
+              <div class="form-row" id="rowH2" style="display:none;">
+                <label>Neurônios — Oculta 2: <strong id="lblH2">6</strong></label>
+                <input type="range" id="rngH2" min="2" max="16" value="6" />
+              </div>
+              <div class="form-row" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+                <label class="check-item" style="background:transparent; border:none; padding:0;">
+                  <input type="checkbox" id="chkMultiOrigin" checked />
+                  <span>
+                    <strong>Treino multi-origem (anti-vício)</strong>
+                    <small>Avalia +1 casa aleatória no fitness para evitar overfitting no início.</small>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="lab-section">
+              <h4>Variáveis de Entrada (7 Sentidos)</h4>
+              <div class="feature-checks" id="featureChecks"></div>
+            </div>
+          </div>
+
+          <div class="lab-footer">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <span class="pill emerald">Prévia: <strong id="labPreviewTopo">7 → 8 → 1</strong></span>
+              <span class="pill amber">Parâmetros: <strong id="labPreviewGenes">73 genes</strong></span>
+              <span class="pending-note" id="labPendingNote">● Alterações pendentes</span>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnApplyLab">Aplicar Arquitetura e Resetar</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       MODAL DE META CONCLUÍDA
+       ====================================================================== -->
+  <div class="modal-backdrop" id="victoryModal" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+    <div class="modal-box">
+      <div class="modal-header victory">
+        <div>
+          <h2 id="victoryTitle" style="font-size:1.12rem; color:#fde68a;">🏆 META CONCLUÍDA — CAMINHOS EXCLUSIVOS ENCONTRADOS!</h2>
+          <p style="font-size:0.79rem; color:#cbd5e1; margin-top:2px;">A simulação pausou automaticamente ao atingir a meta configurada.</p>
+        </div>
+        <button class="btn btn-sm btn-icon" id="btnCloseVictory" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="victory-stats">
+          <div class="kpi-card">
+            <div class="kpi-label">Caminhos Únicos</div>
+            <div class="kpi-value amber" id="vicPaths">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Gerações / Tempo</div>
+            <div class="kpi-value cyan" id="vicGenTime">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Linhagem Campeã</div>
+            <div class="kpi-value violet" id="vicTopLineage">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Geração + Produtiva</div>
+            <div class="kpi-value emerald" id="vicTopGen">—</div>
+          </div>
+        </div>
+
+        <div style="background:var(--bg-inset); border:1px solid var(--border); border-radius:var(--radius-md); padding:12px; margin-bottom:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="font-size:0.82rem; color:var(--text-secondary);">
+            Quer continuar caçando mais caminhos exclusivos a partir desta mesma população?
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label for="vicNewGoalInput" style="font-size:0.78rem; color:var(--amber-bright); font-weight:700;">Nova Meta:</label>
+            <input type="number" id="vicNewGoalInput" min="2" max="500" value="20" style="width:72px; background:var(--bg-panel-elev); border:1px solid var(--border-strong); border-radius:6px; color:var(--text-primary); font-family:var(--font-mono); font-weight:700; padding:5px 8px; text-align:center;" />
+            <button class="btn btn-primary btn-sm" id="btnVicKeepHunting">▶ Continuar Caça</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end;">
+          <button class="btn btn-violet" id="btnVicOpenGallery">Abrir Histórico de Caminhos</button>
+          <button class="btn btn-cyan" id="btnVicExportJson">⬇ Exportar JSON</button>
+          <button class="btn" id="btnVicDismiss">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL EXPANDIDO DA REDE NEURAL
+       ====================================================================== -->
+  <div class="modal-backdrop" id="nnModal" role="dialog" aria-modal="true" aria-labelledby="nnModalTitle">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="nnModalTitle" style="font-size:1.05rem;">🧠 Inspeção Detalhada da Rede Neural</h2>
+          <p id="nnModalSubtitle" style="font-size:0.77rem; color:var(--text-secondary);">Contribuição efetiva, saturação (σ &lt; 0.05) e pesos por neurônio</p>
+        </div>
+        <button class="btn btn-sm btn-icon" id="btnCloseNNModal" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="nn-modal-canvas-wrap">
+          <canvas id="nnModalCanvas"></canvas>
+        </div>
+        <div class="diag-banner" id="nnModalDiagBanner" style="margin-bottom:14px;">
+          <span>🧠</span>
+          <span id="nnModalDiagText"></span>
+        </div>
+        <div class="table-wrap" style="max-height:240px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Neurônio</th>
+                <th>Status</th>
+                <th>Contribuição (%)</th>
+                <th>Desvio Padrão (σ)</th>
+                <th>Ativ. Média (μ)</th>
+                <th>Força Saída</th>
+              </tr>
+            </thead>
+            <tbody id="nnDetailTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- ======================================================================
+       MOTOR COMPLETO DE NEUROEVOLUÇÃO v2 (CAÇA A CAMINHOS EXCLUSIVOS)
+       ====================================================================== -->
+  <script>
+  (() => {
+    'use strict';
+
+    /* ========================================================================
+       1. CONSTANTES E PRÉ-CÁLCULOS DO TABULEIRO 8×8
+       ======================================================================== */
+    const POP_SIZE = 100;
+    const TOURNAMENT_SIZE = 4;
+    const STAGNATION_THRESHOLD = 15;
+    const BASE_MUTATION_RATE = 0.14;
+    const BASE_MUTATION_SIGMA = 0.36;
+    const WAVE_RANDOM_REPLACE = 25; // 25% de genomas aleatórios frescos na onda
+
+    const FILES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+    const INPUT_DEFS = [
+      { id: 0, short: 'Saídas',    name: 'x1 Saídas',    desc: 'deg / 7' },
+      { id: 1, short: 'MinViz',    name: 'x2 MinViz',    desc: 'minNeighborDeg / 7' },
+      { id: 2, short: 'MedViz',    name: 'x3 MedViz',    desc: 'avgNeighborDeg / 7' },
+      { id: 3, short: 'Centro',    name: 'x4 Centro',    desc: 'dist / 4.95' },
+      { id: 4, short: 'Borda',     name: 'x5 Borda',     desc: 'edgeDist / 3' },
+      { id: 5, short: 'Dens3x3',   name: 'x6 Dens3x3',   desc: 'occupied3x3 / 8' },
+      { id: 6, short: 'Progresso', name: 'x7 Progresso', desc: 'step / 64' }
+    ];
+
+    const KNIGHT_MOVES = new Array(64);
+    const ADJ_3X3_INBOARD = new Array(64);
+    const ADJ_3X3_OUTBOARD = new Uint8Array(64);
+    const DIST_CENTER = new Float32Array(64);
+    const DIST_EDGE = new Float32Array(64);
+
+    const KNIGHT_DELTAS = [
+      [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+      [1, -2],  [1, 2],  [2, -1],  [2, 1]
+    ];
+
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const idx = r * 8 + c;
+        const moves = [];
+        for (let d = 0; d < 8; d++) {
+          const nr = r + KNIGHT_DELTAS[d][0];
+          const nc = c + KNIGHT_DELTAS[d][1];
+          if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) moves.push(nr * 8 + nc);
+        }
+        KNIGHT_MOVES[idx] = new Uint8Array(moves);
+
+        const adj = [];
+        let outCount = 0;
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (dr === 0 && dc === 0) continue;
+            const nr = r + dr;
+            const nc = c + dc;
+            if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) adj.push(nr * 8 + nc);
+            else outCount++;
+          }
+        }
+        ADJ_3X3_INBOARD[idx] = new Uint8Array(adj);
+        ADJ_3X3_OUTBOARD[idx] = outCount;
+
+        DIST_CENTER[idx] = Math.min(1, Math.hypot(r - 3.5, c - 3.5) / 4.95);
+        DIST_EDGE[idx] = Math.min(r, 7 - r, c, 7 - c) / 3.0;
+      }
+    }
+
+    function sqToNotation(sq) {
+      return FILES[sq & 7] + (8 - (sq >> 3));
+    }
+
+    function formatTime(ms) {
+      const totalSec = Math.max(0, ms) / 1000;
+      const mins = Math.floor(totalSec / 60);
+      const secs = (totalSec % 60).toFixed(1).padStart(4, '0');
+      return `${String(mins).padStart(2, '0')}:${secs}`;
+    }
+
+    function randGaussian() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    /* ========================================================================
+       2. EXTRAÇÃO DAS 7 VARIÁVEIS DE ENTRADA
+       ======================================================================== */
+    const featureBuf = new Float32Array(7);
+
+    function computeCandidateFeatures(cSq, visited, stepCount, outBuf) {
+      visited[cSq] = 1;
+      const cMoves = KNIGHT_MOVES[cSq];
+      let exits = 0, minViz = 8, sumViz = 0;
+
+      for (let i = 0; i < cMoves.length; i++) {
+        const nSq = cMoves[i];
+        if (!visited[nSq]) {
+          exits++;
+          const nMoves = KNIGHT_MOVES[nSq];
+          let nExits = 0;
+          for (let j = 0; j < nMoves.length; j++) {
+            if (!visited[nMoves[j]]) nExits++;
+          }
+          if (nExits < minViz) minViz = nExits;
+          sumViz += nExits;
+        }
+      }
+
+      const adj = ADJ_3X3_INBOARD[cSq];
+      let occ = ADJ_3X3_OUTBOARD[cSq];
+      for (let i = 0; i < adj.length; i++) {
+        if (visited[adj[i]]) occ++;
+      }
+
+      visited[cSq] = 0;
+
+      outBuf[0] = exits / 7.0;
+      outBuf[1] = exits > 0 ? (minViz / 7.0) : 0.0;
+      outBuf[2] = exits > 0 ? ((sumViz / exits) / 7.0) : 0.0;
+      outBuf[3] = DIST_CENTER[cSq];
+      outBuf[4] = DIST_EDGE[cSq];
+      outBuf[5] = occ / 8.0;
+      outBuf[6] = stepCount / 64.0;
+    }
+
+    /* ========================================================================
+       3. REDE NEURAL (MOVE SCORER) COM LINHAGEM HERDADA
+       ======================================================================== */
+    function countGenes(arch) {
+      const nIn = arch.activeInputs.length;
+      if (arch.numHidden === 1) return nIn * arch.h1 + arch.h1 + arch.h1 + 1;
+      return nIn * arch.h1 + arch.h1 + arch.h1 * arch.h2 + arch.h2 + arch.h2 + 1;
+    }
+
+    function formatTopology(arch) {
+      const nIn = arch.activeInputs.length;
+      return arch.numHidden === 1
+        ? `${nIn} → ${arch.h1} → 1`
+        : `${nIn} → ${arch.h1} → ${arch.h2} → 1`;
+    }
+
+    const fastH1 = new Float32Array(16);
+    const fastH2 = new Float32Array(16);
+
+    class NeuralNet {
+      constructor(arch, lineageId, weights = null) {
+        this.arch = arch;
+        this.lineageId = lineageId;
+        this.geneCount = countGenes(arch);
+        if (weights) {
+          this.w = new Float32Array(weights);
+        } else {
+          this.w = new Float32Array(this.geneCount);
+          this.randomize();
+        }
+      }
+
+      randomize() {
+        const nIn = this.arch.activeInputs.length;
+        const h1 = this.arch.h1;
+        const h2 = this.arch.h2;
+        let ptr = 0;
+
+        const s1 = Math.sqrt(2.0 / (nIn + h1));
+        for (let i = 0; i < nIn * h1; i++) this.w[ptr++] = randGaussian() * s1;
+        for (let i = 0; i < h1; i++) this.w[ptr++] = randGaussian() * 0.4;
+
+        if (this.arch.numHidden === 2) {
+          const s2 = Math.sqrt(2.0 / (h1 + h2));
+          for (let i = 0; i < h1 * h2; i++) this.w[ptr++] = randGaussian() * s2;
+          for (let i = 0; i < h2; i++) this.w[ptr++] = randGaussian() * 0.4;
+
+          const sOut = Math.sqrt(2.0 / (h2 + 1));
+          for (let i = 0; i < h2; i++) this.w[ptr++] = randGaussian() * sOut;
+          this.w[ptr++] = randGaussian() * 0.3;
+        } else {
+          const sOut = Math.sqrt(2.0 / (h1 + 1));
+          for (let i = 0; i < h1; i++) this.w[ptr++] = randGaussian() * sOut;
+          this.w[ptr++] = randGaussian() * 0.3;
+        }
+      }
+
+      clone(newLineageId = this.lineageId) {
+        return new NeuralNet(this.arch, newLineageId, this.w);
+      }
+
+      scoreFast(fullFeatures) {
+        const w = this.w;
+        const actIn = this.arch.activeInputs;
+        const nIn = actIn.length;
+        const h1 = this.arch.h1;
+        let ptr = 0;
+
+        const b1Offset = nIn * h1;
+        for (let j = 0; j < h1; j++) {
+          let sum = w[b1Offset + j];
+          for (let i = 0; i < nIn; i++) sum += fullFeatures[actIn[i]] * w[ptr++];
+          fastH1[j] = Math.tanh(sum);
+        }
+        ptr = b1Offset + h1;
+
+        if (this.arch.numHidden === 1) {
+          let out = w[ptr + h1];
+          for (let j = 0; j < h1; j++) out += fastH1[j] * w[ptr++];
+          return out;
+        } else {
+          const h2 = this.arch.h2;
+          const b2Offset = ptr + h1 * h2;
+          for (let k = 0; k < h2; k++) {
+            let sum = w[b2Offset + k];
+            for (let j = 0; j < h1; j++) sum += fastH1[j] * w[ptr++];
+            fastH2[k] = Math.tanh(sum);
+          }
+          ptr = b2Offset + h2;
+          let out = w[ptr + h2];
+          for (let k = 0; k < h2; k++) out += fastH2[k] * w[ptr++];
+          return out;
+        }
+      }
+
+      scoreTrace(fullFeatures) {
+        const w = this.w;
+        const actIn = this.arch.activeInputs;
+        const nIn = actIn.length;
+        const h1 = this.arch.h1;
+        let ptr = 0;
+
+        const hidden1 = new Float32Array(h1);
+        const b1Offset = nIn * h1;
+        for (let j = 0; j < h1; j++) {
+          let sum = w[b1Offset + j];
+          for (let i = 0; i < nIn; i++) sum += fullFeatures[actIn[i]] * w[ptr++];
+          hidden1[j] = Math.tanh(sum);
+        }
+        ptr = b1Offset + h1;
+
+        if (this.arch.numHidden === 1) {
+          let out = w[ptr + h1];
+          for (let j = 0; j < h1; j++) out += hidden1[j] * w[ptr++];
+          return { score: out, fullInputs: new Float32Array(fullFeatures), hidden1, hidden2: null };
+        } else {
+          const h2 = this.arch.h2;
+          const hidden2 = new Float32Array(h2);
+          const b2Offset = ptr + h1 * h2;
+          for (let k = 0; k < h2; k++) {
+            let sum = w[b2Offset + k];
+            for (let j = 0; j < h1; j++) sum += hidden1[j] * w[ptr++];
+            hidden2[k] = Math.tanh(sum);
+          }
+          ptr = b2Offset + h2;
+          let out = w[ptr + h2];
+          for (let k = 0; k < h2; k++) out += hidden2[k] * w[ptr++];
+          return { score: out, fullInputs: new Float32Array(fullFeatures), hidden1, hidden2 };
+        }
+      }
+
+      unpackWeights() {
+        const w = this.w;
+        const nIn = this.arch.activeInputs.length;
+        const h1 = this.arch.h1;
+        let ptr = 0;
+
+        const wInH1 = [];
+        for (let j = 0; j < h1; j++) {
+          const row = new Float32Array(nIn);
+          for (let i = 0; i < nIn; i++) row[i] = w[ptr++];
+          wInH1.push(row);
+        }
+        const bH1 = w.slice(ptr, ptr + h1);
+        ptr += h1;
+
+        if (this.arch.numHidden === 1) {
+          const wOut = w.slice(ptr, ptr + h1);
+          ptr += h1;
+          return { wInH1, bH1, wH1H2: null, bH2: null, wOut, bOut: w[ptr] };
+        } else {
+          const h2 = this.arch.h2;
+          const wH1H2 = [];
+          for (let k = 0; k < h2; k++) {
+            const row = new Float32Array(h1);
+            for (let j = 0; j < h1; j++) row[j] = w[ptr++];
+            wH1H2.push(row);
+          }
+          const bH2 = w.slice(ptr, ptr + h2);
+          ptr += h2;
+          const wOut = w.slice(ptr, ptr + h2);
+          ptr += h2;
+          return { wInH1, bH1, wH1H2, bH2, wOut, bOut: w[ptr] };
+        }
+      }
+    }
+
+    /* ========================================================================
+       4. SIMULAÇÃO DE PARTIDAS, ASSINATURAS DE CAMINHO & CÁLCULO DE NOVIDADE
+       ======================================================================== */
+    const fastVisited = new Uint8Array(64);
+    const fastPathBuf = new Uint8Array(64);
+
+    /**
+     * Simula partida rápida e grava os passos em `fastPathBuf` (retorna quantidade de passos).
+     */
+    function runTourFastWithPath(net, startSq) {
+      fastVisited.fill(0);
+      let curr = startSq;
+      fastVisited[curr] = 1;
+      fastPathBuf[0] = curr;
+      let steps = 1;
+
+      while (steps < 64) {
+        const moves = KNIGHT_MOVES[curr];
+        let bestSq = -1;
+        let bestScore = -Infinity;
+
+        for (let i = 0; i < moves.length; i++) {
+          const cand = moves[i];
+          if (!fastVisited[cand]) {
+            computeCandidateFeatures(cand, fastVisited, steps, featureBuf);
+            const score = net.scoreFast(featureBuf);
+            if (score > bestScore) {
+              bestScore = score;
+              bestSq = cand;
+            }
+          }
+        }
+
+        if (bestSq === -1) break;
+        curr = bestSq;
+        fastVisited[curr] = 1;
+        fastPathBuf[steps] = curr;
+        steps++;
+      }
+
+      return steps;
+    }
+
+    function pathSignature(pathArr) {
+      let s = '';
+      for (let i = 0; i < 64; i++) {
+        s += String.fromCharCode(48 + pathArr[i]);
+      }
+      return s;
+    }
+
+    /**
+     * Calcula a maior fração de sobreposição (0..1) entre `pathArr` (tamanho `len`)
+     * e todos os caminhos campeões já salvos.
+     */
+    function computeMaxOverlap(pathArr, len, savedPaths) {
+      if (savedPaths.length === 0) return 0;
+      let maxSim = 0;
+      for (let p = 0; p < savedPaths.length; p++) {
+        const ref = savedPaths[p].path;
+        let same = 0;
+        for (let i = 0; i < len; i++) {
+          if (pathArr[i] === ref[i]) same++;
+        }
+        const sim = same / len;
+        if (sim > maxSim) maxSim = sim;
+      }
+      return maxSim;
+    }
+
+    /**
+     * Simula partida completa com diagnóstico estatístico de todos os neurônios.
+     */
+    function runTourWithDiagnostics(net, startSq) {
+      const visited = new Uint8Array(64);
+      let curr = startSq;
+      visited[curr] = 1;
+      const path = [curr];
+      const decisions = [];
+
+      const arch = net.arch;
+      const h1Count = arch.h1;
+      const h2Count = arch.numHidden === 2 ? arch.h2 : 0;
+
+      let totalEvals = 0;
+      const h1Sum = new Float64Array(h1Count);
+      const h1SqSum = new Float64Array(h1Count);
+      const h2Sum = new Float64Array(h2Count);
+      const h2SqSum = new Float64Array(h2Count);
+
+      while (path.length < 64) {
+        const moves = KNIGHT_MOVES[curr];
+        const candidates = [];
+        let bestIdx = -1;
+        let bestScore = -Infinity;
+
+        for (let i = 0; i < moves.length; i++) {
+          const cand = moves[i];
+          if (!visited[cand]) {
+            computeCandidateFeatures(cand, visited, path.length, featureBuf);
+            const trace = net.scoreTrace(featureBuf);
+            candidates.push({
+              sq: cand,
+              score: trace.score,
+              fullInputs: trace.fullInputs,
+              hidden1: trace.hidden1,
+              hidden2: trace.hidden2
+            });
+
+            totalEvals++;
+            for (let j = 0; j < h1Count; j++) {
+              const v = trace.hidden1[j];
+              h1Sum[j] += v;
+              h1SqSum[j] += v * v;
+            }
+            if (h2Count > 0) {
+              for (let k = 0; k < h2Count; k++) {
+                const v = trace.hidden2[k];
+                h2Sum[k] += v;
+                h2SqSum[k] += v * v;
+              }
+            }
+
+            if (trace.score > bestScore) {
+              bestScore = trace.score;
+              bestIdx = candidates.length - 1;
+            }
+          }
+        }
+
+        if (bestIdx === -1) break;
+        const chosenSq = candidates[bestIdx].sq;
+        decisions.push({ fromSq: curr, chosenSq, chosenIdx: bestIdx, candidates });
+        curr = chosenSq;
+        visited[curr] = 1;
+        path.push(curr);
+      }
+
+      const diagnostics = buildNetworkDiagnostics(net, totalEvals, h1Sum, h1SqSum, h2Sum, h2SqSum, path.length);
+      return { path, decisions, diagnostics };
+    }
+
+    function classifyNeuron(n) {
+      if (n.outStrength < 0.03) return 'OFF';
+      if (n.std < 0.05) return 'SAT';
+      if (n.contribPct < 2.0) return 'OFF';
+      return 'ATIVO';
+    }
+
+    function buildNetworkDiagnostics(net, totalEvals, h1Sum, h1SqSum, h2Sum, h2SqSum, stepsReached) {
+      const arch = net.arch;
+      const weights = net.unpackWeights();
+      const denom = Math.max(1, totalEvals);
+      const h1Stats = [];
+      const h2Stats = [];
+
+      if (arch.numHidden === 1) {
+        let sumRaw = 0;
+        for (let j = 0; j < arch.h1; j++) {
+          const mean = h1Sum[j] / denom;
+          const std = Math.sqrt(Math.max(0, (h1SqSum[j] / denom) - mean * mean));
+          const outStrength = Math.abs(weights.wOut[j]);
+          const rawImpact = outStrength * std;
+          sumRaw += rawImpact;
+          h1Stats.push({ layer: 1, index: j, label: `H1-${j + 1}`, mean, std, outStrength, rawImpact, contribPct: 0, status: 'ATIVO' });
+        }
+        for (const n of h1Stats) {
+          n.contribPct = sumRaw > 1e-9 ? (n.rawImpact / sumRaw) * 100 : (100 / arch.h1);
+          n.status = classifyNeuron(n);
+        }
+      } else {
+        let sumRaw2 = 0;
+        for (let k = 0; k < arch.h2; k++) {
+          const mean = h2Sum[k] / denom;
+          const std = Math.sqrt(Math.max(0, (h2SqSum[k] / denom) - mean * mean));
+          const outStrength = Math.abs(weights.wOut[k]);
+          const rawImpact = outStrength * std;
+          sumRaw2 += rawImpact;
+          h2Stats.push({ layer: 2, index: k, label: `H2-${k + 1}`, mean, std, outStrength, rawImpact, contribPct: 0, status: 'ATIVO' });
+        }
+        for (const n of h2Stats) {
+          n.contribPct = sumRaw2 > 1e-9 ? (n.rawImpact / sumRaw2) * 100 : (100 / arch.h2);
+          n.status = classifyNeuron(n);
+        }
+
+        let sumRaw1 = 0;
+        for (let j = 0; j < arch.h1; j++) {
+          const mean = h1Sum[j] / denom;
+          const std = Math.sqrt(Math.max(0, (h1SqSum[j] / denom) - mean * mean));
+          let propOut = 0;
+          for (let k = 0; k < arch.h2; k++) {
+            propOut += Math.abs(weights.wH1H2[k][j]) * Math.abs(weights.wOut[k]) * Math.max(0.08, h2Stats[k].std);
+          }
+          const rawImpact = propOut * std;
+          sumRaw1 += rawImpact;
+          h1Stats.push({ layer: 1, index: j, label: `H1-${j + 1}`, mean, std, outStrength: propOut, rawImpact, contribPct: 0, status: 'ATIVO' });
+        }
+        for (const n of h1Stats) {
+          n.contribPct = sumRaw1 > 1e-9 ? (n.rawImpact / sumRaw1) * 100 : (100 / arch.h1);
+          n.status = classifyNeuron(n);
+        }
+      }
+
+      const inputImportance = new Float32Array(7);
+      let sumIn = 0;
+      for (let ai = 0; ai < arch.activeInputs.length; ai++) {
+        const featIdx = arch.activeInputs[ai];
+        let score = 0;
+        for (let j = 0; j < arch.h1; j++) {
+          const factor = h1Stats[j].status === 'OFF' ? 0.02 : (h1Stats[j].contribPct / 100 + 0.05);
+          score += Math.abs(weights.wInH1[j][ai]) * factor;
+        }
+        inputImportance[featIdx] = score;
+        sumIn += score;
+      }
+      if (sumIn > 1e-9) {
+        for (let i = 0; i < 7; i++) inputImportance[i] = (inputImportance[i] / sumIn) * 100;
+      }
+
+      const allHidden = [...h1Stats, ...h2Stats];
+      let activeCnt = 0, satCnt = 0, offCnt = 0;
+      for (const n of allHidden) {
+        if (n.status === 'ATIVO') activeCnt++;
+        else if (n.status === 'SAT') satCnt++;
+        else offCnt++;
+      }
+
+      return { h1Stats, h2Stats, allHidden, inputImportance, activeCnt, satCnt, offCnt, totalHidden: allHidden.length, stepsReached, weights };
+    }
+
+    /* ========================================================================
+       5. ESTADO GLOBAL v2 (HISTÓRICO DE CAMINHOS, LINHAGENS & RANKINGS)
+       ======================================================================== */
+    const state = {
+      startSq: 56, // A1
+      targetPaths: 10,
+      arch: { numHidden: 1, h1: 8, h2: 6, activeInputs: [0, 1, 2, 3, 4, 5, 6] },
+      pendingArch: { numHidden: 1, h1: 8, h2: 6, activeInputs: [0, 1, 2, 3, 4, 5, 6] },
+      multiOrigin: true,
+
+      population: [],
+      generation: 0,
+      globalRecord: 0,
+      gensWithoutProgress: 0, // Sem novo recorde (antes do 1º caminho) ou sem novo caminho (após o 1º)
+      mutationRate: BASE_MUTATION_RATE,
+      mutationSigma: BASE_MUTATION_SIGMA,
+      waveCount: 0,
+      lastGenWasWave: false,
+      totalDuplicatesBlocked: 0,
+      goalReached: false,
+
+      // Armazenamento de caminhos exclusivos
+      uniqueSignatures: new Set(),
+      championPaths: [], // { pathNum, signature, path: Uint8Array, horseId, lineageId, gen, bonusPts, totalLineagePts, diffPct, net }
+
+      // Estatísticas por Linhagem (1..100)
+      lineageStats: new Map(), // lineageId -> { lineageId, pathsCount, totalPts, winGens: [], lastActiveGen }
+
+      // Histórico por geração
+      history: [], // { gen, best, mean, worst, record, newPaths, duplicates, bonusPts, isWave }
+
+      // Feed cronológico em tempo real
+      feed: [], // { type: 'discovery'|'wave'|'summary', text, gen, pathNum? }
+      feedFilter: 'all', // 'all' | 'onlyNew'
+
+      // Execução & Visualização
+      running: false,
+      speed: 'fast', // 'slow' | 'fast' | 'turbo5' | 'turbo20'
+      elapsedMs: 0,
+      lastTickTs: 0,
+
+      displayedNet: null,
+      displayedTour: null,
+      displayedMeta: null, // { label, gen, horseId, lineageId, steps, pathNum? }
+      selectedGalleryPathNum: null,
+      inspectStep: 1,
+      previewCandIdx: null,
+
+      replayPlaying: false,
+      replayAccumMs: 0,
+      slowModeAnimating: false,
+      slowAccumMs: 0,
+      fastAccumMs: 0
+    };
+
+    function initSimulation() {
+      state.population = [];
+      state.lineageStats = new Map();
+      for (let i = 0; i < POP_SIZE; i++) {
+        const lid = i + 1;
+        state.population.push(new NeuralNet(state.arch, lid));
+        state.lineageStats.set(lid, {
+          lineageId: lid,
+          pathsCount: 0,
+          totalPts: 0,
+          winGens: [],
+          lastActiveGen: 0
+        });
+      }
+
+      state.generation = 0;
+      state.globalRecord = 0;
+      state.gensWithoutProgress = 0;
+      state.mutationRate = BASE_MUTATION_RATE;
+      state.mutationSigma = BASE_MUTATION_SIGMA;
+      state.waveCount = 0;
+      state.lastGenWasWave = false;
+      state.totalDuplicatesBlocked = 0;
+      state.goalReached = false;
+
+      state.uniqueSignatures = new Set();
+      state.championPaths = [];
+      state.history = [];
+      state.feed = [];
+      state.elapsedMs = 0;
+
+      state.displayedNet = null;
+      state.displayedTour = null;
+      state.displayedMeta = null;
+      state.selectedGalleryPathNum = null;
+      state.inspectStep = 1;
+      state.previewCandIdx = null;
+      state.replayPlaying = false;
+      state.slowModeAnimating = false;
+    }
+
+    /**
+     * Executa 1 geração completa dos 100 cavalos com:
+     * - Detecção de caminhos exclusivos vs. repetidos bloqueados
+     * - Bonificação progressiva por linhagem
+     * - Fitness com bônus de novidade e penalidade de duplicata
+     */
+    function runOneGeneration() {
+      if (state.goalReached) return;
+
+      state.generation++;
+      const gen = state.generation;
+
+      let auxSq = -1;
+      if (state.multiOrigin) {
+        do { auxSq = Math.floor(Math.random() * 64); } while (auxSq === state.startSq);
+      }
+
+      const results = new Array(POP_SIZE);
+      let sumSteps = 0;
+      let bestSteps = 0;
+      let worstSteps = 64;
+      let bestResultIdx = 0;
+
+      let newPathsThisGen = 0;
+      let dupesThisGen = 0;
+      let bonusPtsThisGen = 0;
+      let latestDiscoveryRecord = null;
+
+      for (let i = 0; i < POP_SIZE; i++) {
+        const net = state.population[i];
+        const horseId = i + 1;
+        const lineageId = net.lineageId;
+
+        // Atualiza última geração ativa da linhagem
+        const lStat = state.lineageStats.get(lineageId);
+        if (lStat) lStat.lastActiveGen = gen;
+
+        const steps = runTourFastWithPath(net, state.startSq);
+        let isNewExclusive = false;
+        let isDuplicate = false;
+
+        // Base fitness: steps^2
+        let fitness = steps * steps;
+
+        if (steps === 64) {
+          const sig = pathSignature(fastPathBuf);
+          if (!state.uniqueSignatures.has(sig)) {
+            // NOVO CAMINHO EXCLUSIVO!
+            isNewExclusive = true;
+            newPathsThisGen++;
+
+            // Calcula % de diferença vs. caminho mais parecido já salvo
+            const maxOverlap = computeMaxOverlap(fastPathBuf, 64, state.championPaths);
+            const diffPct = state.championPaths.length === 0 ? 100 : Math.max(1, Math.round((1 - maxOverlap) * 100));
+
+            state.uniqueSignatures.add(sig);
+            const pathNum = state.championPaths.length + 1;
+
+            // Bônus progressivo da Linhagem: 100 + (count - 1) * 50
+            lStat.pathsCount++;
+            const bonusPts = 100 + (lStat.pathsCount - 1) * 50;
+            lStat.totalPts += bonusPts;
+            if (!lStat.winGens.includes(gen)) lStat.winGens.push(gen);
+            bonusPtsThisGen += bonusPts;
+
+            const savedPathObj = {
+              pathNum,
+              signature: sig,
+              path: new Uint8Array(fastPathBuf),
+              horseId,
+              lineageId,
+              gen,
+              bonusPts,
+              totalLineagePts: lStat.totalPts,
+              diffPct,
+              net: net.clone(lineageId)
+            };
+            state.championPaths.push(savedPathObj);
+            latestDiscoveryRecord = savedPathObj;
+
+            // Log no formato exato solicitado
+            state.feed.unshift({
+              type: 'discovery',
+              gen,
+              pathNum,
+              text: `Cavalo #${horseId} (Linhagem #${lineageId}) na Geração ${gen} encontrou o ${pathNum}º caminho exclusivo! (+${bonusPts} pts bônus | Total: ${lStat.totalPts} pts)`
+            });
+
+            // Bônus evolutivo massivo (+2500)
+            fitness += 2500;
+          } else {
+            // REPETIDO BLOQUEADO: sem ponto, penalidade pesada (0.45x)
+            isDuplicate = true;
+            dupesThisGen++;
+            state.totalDuplicatesBlocked++;
+            fitness *= 0.45;
+          }
+        } else if (steps >= 48 && state.championPaths.length > 0) {
+          // Bônus de novidade para cavalos fortes que exploram rotas diferentes dos caminhos já salvos
+          const maxOverlap = computeMaxOverlap(fastPathBuf, steps, state.championPaths);
+          const noveltyBonus = Math.max(0, 1 - maxOverlap) * 400;
+          fitness += noveltyBonus;
+        }
+
+        // Multi-origem opcional (peso suave de 15% para generalização)
+        if (state.multiOrigin && !isDuplicate) {
+          const auxSteps = runTourFastWithPath(net, auxSq);
+          fitness = fitness * 0.85 + (auxSteps * auxSteps) * 0.15;
+        }
+
+        results[i] = { idx: i, horseId, lineageId, net, steps, fitness, isNewExclusive, isDuplicate };
+        sumSteps += steps;
+        if (steps > bestSteps) {
+          bestSteps = steps;
+          bestResultIdx = i;
+        }
+        if (steps < worstSteps) worstSteps = steps;
+
+        // Verifica se atingiu a Meta de Caminhos Exclusivos imediatamente
+        if (state.championPaths.length >= state.targetPaths) {
+          break;
+        }
+      }
+
+      // Caso tenha parado no meio do loop por atingir a meta, ajusta média com os avaliados
+      const evaluatedCount = results.filter(Boolean).length;
+      const meanSteps = sumSteps / Math.max(1, evaluatedCount);
+
+      const isNewRecord = bestSteps > state.globalRecord;
+      if (isNewRecord) state.globalRecord = bestSteps;
+
+      // Controle de progresso (antes do 1º caminho: novo recorde; depois do 1º: novo caminho exclusivo)
+      const hadProgress = (state.championPaths.length === 0) ? isNewRecord : (newPathsThisGen > 0);
+      if (hadProgress) {
+        state.gensWithoutProgress = 0;
+        state.mutationRate = BASE_MUTATION_RATE;
+        state.mutationSigma = BASE_MUTATION_SIGMA;
+      } else {
+        state.gensWithoutProgress++;
+      }
+
+      const triggerWave = !state.goalReached && state.gensWithoutProgress >= STAGNATION_THRESHOLD;
+
+      state.history.push({
+        gen,
+        best: bestSteps,
+        mean: meanSteps,
+        worst: worstSteps,
+        record: state.globalRecord,
+        newPaths: newPathsThisGen,
+        duplicates: dupesThisGen,
+        bonusPts: bonusPtsThisGen,
+        isWave: triggerWave
+      });
+
+      // Resumo da geração no feed (mantém limite de 300 itens para performance)
+      if (triggerWave && (!state.lastGenWasWave || state.gensWithoutProgress % STAGNATION_THRESHOLD === 0)) {
+        state.feed.unshift({
+          type: 'wave',
+          gen,
+          text: `⚡ Onda de Mutação / Diversidade na Geração ${gen} (${state.gensWithoutProgress} gens sem progresso · 25% genomas aleatórios injetados)`
+        });
+      }
+
+      state.feed.unshift({
+        type: 'summary',
+        gen,
+        text: `Gen #${gen} · Melhor: ${bestSteps}/64 · Média: ${meanSteps.toFixed(1)} · Novos: ${newPathsThisGen} · Repetidos Bloq.: ${dupesThisGen}`
+      });
+      if (state.feed.length > 320) state.feed.length = 320;
+
+      // Atualiza cavalo exibido no tabuleiro
+      if (latestDiscoveryRecord) {
+        state.displayedNet = latestDiscoveryRecord.net.clone(latestDiscoveryRecord.lineageId);
+        state.displayedMeta = {
+          label: `★ Caminho #${latestDiscoveryRecord.pathNum} · Cavalo #${latestDiscoveryRecord.horseId} (Lin. #${latestDiscoveryRecord.lineageId}) · Gen ${gen}`,
+          gen,
+          horseId: latestDiscoveryRecord.horseId,
+          lineageId: latestDiscoveryRecord.lineageId,
+          steps: 64,
+          pathNum: latestDiscoveryRecord.pathNum
+        };
+        state.selectedGalleryPathNum = latestDiscoveryRecord.pathNum;
+      } else {
+        const bestRes = results[bestResultIdx];
+        state.displayedNet = bestRes.net.clone(bestRes.lineageId);
+        state.displayedMeta = {
+          label: `Gen ${gen} · Cavalo #${bestRes.horseId} (Lin. #${bestRes.lineageId}) · ${bestRes.steps}/64`,
+          gen,
+          horseId: bestRes.horseId,
+          lineageId: bestRes.lineageId,
+          steps: bestRes.steps,
+          pathNum: null
+        };
+        state.selectedGalleryPathNum = null;
+      }
+
+      // Verifica Meta Concluída
+      if (state.championPaths.length >= state.targetPaths) {
+        state.goalReached = true;
+        state.running = false;
+        state.slowModeAnimating = false;
+        refreshDisplayedTour(true);
+        updateAllUI();
+        openVictoryModal();
+        return;
+      }
+
+      // Evolui população para a próxima geração (mantendo 100 cavalos e anti-determinismo)
+      evolveNextPopulation(results, triggerWave);
+    }
+
+    /**
+     * Reprodução com preservação de Linhagens e mecanismo anti-clonagem estática.
+     */
+    function evolveNextPopulation(results, triggerWave) {
+      const validResults = results.filter(Boolean);
+      validResults.sort((a, b) => b.fitness - a.fitness);
+
+      if (triggerWave) {
+        state.mutationRate = Math.min(0.36, BASE_MUTATION_RATE * 2);
+        state.mutationSigma = BASE_MUTATION_SIGMA * 1.65;
+        if (!state.lastGenWasWave || state.gensWithoutProgress % STAGNATION_THRESHOLD === 0) {
+          state.waveCount++;
+        }
+        state.lastGenWasWave = true;
+      } else {
+        state.lastGenWasWave = false;
+      }
+
+      const nextPop = new Array(POP_SIZE).fill(null);
+
+      // 1. Mantém 2 âncoras levemente mutadas das melhores linhagens (nunca clones 0% estáticos após 1º caminho)
+      const anchorCount = 2;
+      for (let i = 0; i < anchorCount && i < validResults.length; i++) {
+        const parent = validResults[i];
+        const sigma = state.championPaths.length > 0 ? 0.08 : 0.0;
+        const rate = state.championPaths.length > 0 ? 0.12 : 0.0;
+        const child = mutateNet(parent.net, rate, sigma, parent.lineageId);
+        // Tenta preservar o mesmo slot do cavalo campeão quando livre
+        const preferredSlot = parent.idx;
+        if (!nextPop[preferredSlot]) nextPop[preferredSlot] = child;
+        else {
+          const freeIdx = nextPop.indexOf(null);
+          nextPop[freeIdx] = child;
+        }
+      }
+
+      // 2. Preserva 12 descendentes diretos mutados dos melhores (mantendo lineageId do pai)
+      let directPlaced = 0;
+      for (let i = 0; i < validResults.length && directPlaced < 12; i++) {
+        const parent = validResults[i];
+        const child = mutateNet(parent.net, state.mutationRate, state.mutationSigma * 0.9, parent.lineageId);
+        const preferredSlot = parent.idx;
+        if (!nextPop[preferredSlot]) {
+          nextPop[preferredSlot] = child;
+        } else {
+          const freeIdx = nextPop.indexOf(null);
+          if (freeIdx !== -1) nextPop[freeIdx] = child;
+        }
+        directPlaced++;
+      }
+
+      // 3. Em onda anti-estagnação: injeta 25% genomas 100% aleatórios (novos pesos, mantendo IDs de linhagem dos slots)
+      let randomToInject = triggerWave ? WAVE_RANDOM_REPLACE : 4;
+      for (let i = POP_SIZE - 1; i >= 0 && randomToInject > 0; i--) {
+        if (!nextPop[i]) {
+          nextPop[i] = new NeuralNet(state.arch, i + 1);
+          randomToInject--;
+        }
+      }
+
+      // 4. Preenche o restante com Crossover + Mutação (herda lineageId do pai com maior fitness)
+      for (let i = 0; i < POP_SIZE; i++) {
+        if (!nextPop[i]) {
+          const pA = tournamentSelect(validResults);
+          const pB = tournamentSelect(validResults);
+          const fitter = pA.fitness >= pB.fitness ? pA : pB;
+          nextPop[i] = crossoverAndMutate(pA.net, pB.net, fitter.lineageId, state.mutationRate, state.mutationSigma);
+        }
+      }
+
+      state.population = nextPop;
+    }
+
+    function tournamentSelect(sortedResults) {
+      let best = sortedResults[Math.floor(Math.random() * sortedResults.length)];
+      for (let t = 1; t < TOURNAMENT_SIZE; t++) {
+        const cand = sortedResults[Math.floor(Math.random() * sortedResults.length)];
+        if (cand.fitness > best.fitness) best = cand;
+      }
+      return best;
+    }
+
+    function mutateNet(net, rate, sigma, lineageId) {
+      const childW = new Float32Array(net.w);
+      if (rate > 0 && sigma > 0) {
+        for (let i = 0; i < childW.length; i++) {
+          if (Math.random() < rate) {
+            childW[i] = Math.max(-8, Math.min(8, childW[i] + randGaussian() * sigma));
+          }
+        }
+      }
+      return new NeuralNet(net.arch, lineageId, childW);
+    }
+
+    function crossoverAndMutate(netA, netB, inheritedLineageId, mutRate, mutSigma) {
+      const len = netA.w.length;
+      const childW = new Float32Array(len);
+      const wA = netA.w, wB = netB.w;
+      for (let i = 0; i < len; i++) {
+        const r = Math.random();
+        let gene = r < 0.35 ? wA[i] : (r < 0.70 ? wB[i] : wA[i] * Math.random() + wB[i] * (1 - Math.random()));
+        if (Math.random() < mutRate) {
+          gene += randGaussian() * (Math.random() < 0.05 ? mutSigma * 2.5 : mutSigma);
+          if (gene > 8) gene = 8;
+          else if (gene < -8) gene = -8;
+        }
+        childW[i] = gene;
+      }
+      return new NeuralNet(netA.arch, inheritedLineageId, childW);
+    }
+
+    function refreshDisplayedTour(jumpToEnd = true) {
+      if (!state.displayedNet) {
+        state.displayedTour = null;
+        state.inspectStep = 1;
+        return;
+      }
+      state.displayedTour = runTourWithDiagnostics(state.displayedNet, state.startSq);
+      state.inspectStep = jumpToEnd ? state.displayedTour.path.length : Math.min(state.inspectStep, state.displayedTour.path.length);
+      state.previewCandIdx = null;
+    }
+
+    function loadSavedPathForInspection(pathNum) {
+      const item = state.championPaths.find(p => p.pathNum === pathNum);
+      if (!item) return;
+      state.running = false;
+      state.replayPlaying = false;
+      state.displayedNet = item.net.clone(item.lineageId);
+      state.displayedMeta = {
+        label: `★ Caminho #${item.pathNum} · Cavalo #${item.horseId} (Lin. #${item.lineageId}) · Gen ${item.gen}`,
+        gen: item.gen,
+        horseId: item.horseId,
+        lineageId: item.lineageId,
+        steps: 64,
+        pathNum: item.pathNum
+      };
+      state.selectedGalleryPathNum = item.pathNum;
+      refreshDisplayedTour(true);
+      updateAllUI();
+      showToast(`Caminho #${item.pathNum} (Cavalo #${item.horseId} · Gen ${item.gen}) carregado para inspeção.`);
+    }
+
+    /* ========================================================================
+       6. TENDÊNCIA GLOBAL
+       ======================================================================== */
+    function computeGlobalTrend() {
+      if (state.goalReached) {
+        return {
+          cls: 'done',
+          status: 'Meta Concluída!',
+          desc: `${state.championPaths.length} caminhos exclusivos de 64 passos encontrados em ${state.generation} gerações.`
+        };
+      }
+      if (state.history.length === 0) {
+        return {
+          cls: 'stable',
+          status: 'Aguardando Início',
+          desc: '100 cavalos (Linhagens #1 a #100) nascerão com pesos 100% aleatórios na Geração 1.'
+        };
+      }
+      if (state.gensWithoutProgress >= STAGNATION_THRESHOLD) {
+        return {
+          cls: 'wave',
+          status: 'Estagnado — Onda de Mutação Ativa',
+          desc: `${state.gensWithoutProgress} gens sem progresso. Mutação em ${Math.round(state.mutationRate * 100)}% + 25% genomas aleatórios.`
+        };
+      }
+      if (state.gensWithoutProgress >= 8) {
+        return {
+          cls: 'stagnating',
+          status: 'Começando a Estagnar',
+          desc: `${state.gensWithoutProgress} gerações sem nova descoberta. Onda de diversidade disparará aos ${STAGNATION_THRESHOLD}.`
+        };
+      }
+      const last = state.history[state.history.length - 1];
+      if (last.newPaths > 0 || state.gensWithoutProgress <= 1) {
+        return {
+          cls: 'fast',
+          status: 'Evoluindo Rápido',
+          desc: `Descobertas ativas! ${state.championPaths.length}/${state.targetPaths} caminhos exclusivos acumulados.`
+        };
+      }
+      if (state.gensWithoutProgress <= 4) {
+        return {
+          cls: 'evolving',
+          status: 'Evoluindo',
+          desc: 'População explorando variações de rota com bônus de novidade.'
+        };
+      }
+      return {
+        cls: 'stable',
+        status: 'Estabilizando',
+        desc: 'Buscando novas combinações de pesos para fugir dos caminhos já registrados.'
+      };
+    }
+
+    /* ========================================================================
+       7. RENDERIZAÇÃO DO TABULEIRO 8×8 (CANVAS HiDPI + CLIQUE EM CANDIDATAS)
+       ======================================================================== */
+    const boardCanvas = document.getElementById('boardCanvas');
+
+    function setupHiDPICanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const w = Math.max(10, Math.floor(rect.width));
+      const h = Math.max(10, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function lerpColor(c1, c2, t) {
+      return `rgb(${Math.round(c1[0] + (c2[0] - c1[0]) * t)},${Math.round(c1[1] + (c2[1] - c1[1]) * t)},${Math.round(c1[2] + (c2[2] - c1[2]) * t)})`;
+    }
+
+    function pathGradientColor(t) {
+      return t < 0.5
+        ? lerpColor([6, 182, 212], [16, 185, 129], t * 2)
+        : lerpColor([16, 185, 129], [251, 191, 36], (t - 0.5) * 2);
+    }
+
+    function getActiveDecisionForInspection() {
+      const tour = state.displayedTour;
+      if (!tour || tour.decisions.length === 0) return null;
+      if (state.inspectStep < tour.path.length) {
+        return { decision: tour.decisions[state.inspectStep - 1], isTerminal: false };
+      }
+      return { decision: tour.decisions[tour.decisions.length - 1], isTerminal: true };
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawBoard() {
+      const { ctx, w, h } = setupHiDPICanvas(boardCanvas);
+      const size = Math.min(w, h);
+      const pad = Math.max(22, size * 0.055);
+      const gridSize = size - pad * 1.45;
+      const ox = pad;
+      const oy = pad * 0.45;
+      const cell = gridSize / 8;
+
+      ctx.fillStyle = '#090e1a';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = '#2e4369';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(ox - 1, oy - 1, gridSize + 2, gridSize + 2);
+
+      const tour = state.displayedTour;
+      const visibleCount = tour ? Math.min(state.inspectStep, tour.path.length) : 1;
+      const path = tour ? tour.path : [state.startSq];
+
+      const visitedStep = new Int8Array(64);
+      for (let i = 0; i < visibleCount; i++) visitedStep[path[i]] = i + 1;
+
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const sq = r * 8 + c;
+          const x = ox + c * cell;
+          const y = oy + r * cell;
+          ctx.fillStyle = (r + c) % 2 === 0 ? '#1b263b' : '#11192a';
+          ctx.fillRect(x, y, cell, cell);
+
+          const stepNum = visitedStep[sq];
+          if (stepNum > 0) {
+            const t = (stepNum - 1) / 63;
+            ctx.fillStyle = stepNum === 1
+              ? 'rgba(6, 182, 212, 0.24)'
+              : (stepNum === 64 ? 'rgba(251, 191, 36, 0.32)' : `rgba(16, 185, 129, ${0.08 + t * 0.14})`);
+            ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+          }
+
+          if (sq === state.startSq) {
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x + 2, y + 2, cell - 4, cell - 4);
+          }
+        }
+      }
+
+      // Coordenadas
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = `700 ${Math.max(10, Math.round(cell * 0.22))}px ui-monospace, monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let c = 0; c < 8; c++) ctx.fillText(FILES[c], ox + c * cell + cell / 2, oy + gridSize + pad * 0.48);
+      for (let r = 0; r < 8; r++) ctx.fillText(String(8 - r), ox - pad * 0.5, oy + r * cell + cell / 2);
+
+      // Linhas do trajeto
+      if (visibleCount > 1) {
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let i = 0; i < visibleCount - 1; i++) {
+          const sqA = path[i], sqB = path[i + 1];
+          ctx.strokeStyle = pathGradientColor(i / Math.max(1, visibleCount - 1));
+          ctx.lineWidth = Math.max(2, cell * 0.065);
+          ctx.globalAlpha = 0.85;
+          ctx.beginPath();
+          ctx.moveTo(ox + (sqA & 7) * cell + cell / 2, oy + (sqA >> 3) * cell + cell / 2);
+          ctx.lineTo(ox + (sqB & 7) * cell + cell / 2, oy + (sqB >> 3) * cell + cell / 2);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Notas das casas candidatas
+      const showScores = document.getElementById('chkShowScores').checked;
+      const activeDec = getActiveDecisionForInspection();
+      if (showScores && activeDec && !activeDec.isTerminal) {
+        const dec = activeDec.decision;
+        const fromX = ox + (dec.fromSq & 7) * cell + cell / 2;
+        const fromY = oy + (dec.fromSq >> 3) * cell + cell / 2;
+
+        for (let i = 0; i < dec.candidates.length; i++) {
+          const cand = dec.candidates[i];
+          const isChosen = i === dec.chosenIdx;
+          const isPreview = state.previewCandIdx === i;
+          const cx = ox + (cand.sq & 7) * cell + cell / 2;
+          const cy = oy + (cand.sq >> 3) * cell + cell / 2;
+
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = isPreview ? '#fbbf24' : (isChosen ? '#34d399' : 'rgba(148, 163, 184, 0.45)');
+          ctx.lineWidth = isChosen || isPreview ? 2.2 : 1.3;
+          ctx.beginPath();
+          ctx.moveTo(fromX, fromY);
+          ctx.lineTo(cx, cy);
+          ctx.stroke();
+          ctx.restore();
+
+          const rx = ox + (cand.sq & 7) * cell;
+          const ry = oy + (cand.sq >> 3) * cell;
+          ctx.fillStyle = isPreview ? 'rgba(251, 191, 36, 0.25)' : (isChosen ? 'rgba(16, 185, 129, 0.24)' : 'rgba(6, 182, 212, 0.12)');
+          ctx.fillRect(rx + 2, ry + 2, cell - 4, cell - 4);
+
+          ctx.strokeStyle = isPreview ? '#fbbf24' : (isChosen ? '#10b981' : 'rgba(103, 232, 249, 0.5)');
+          ctx.lineWidth = isChosen || isPreview ? 2 : 1;
+          ctx.strokeRect(rx + 2.5, ry + 2.5, cell - 5, cell - 5);
+
+          const scoreStr = cand.score.toFixed(2);
+          ctx.font = `700 ${Math.max(9, Math.round(cell * 0.21))}px ui-monospace, monospace`;
+          const tw = ctx.measureText(scoreStr).width + 8;
+          const th = Math.max(15, cell * 0.30);
+          ctx.fillStyle = isPreview ? '#78350f' : (isChosen ? '#064e3b' : '#0f172a');
+          roundRect(ctx, cx - tw / 2, cy - th / 2, tw, th, 5);
+          ctx.fill();
+          ctx.strokeStyle = isPreview ? '#fbbf24' : (isChosen ? '#34d399' : '#38bdf8');
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.fillStyle = isPreview ? '#fef3c7' : (isChosen ? '#a7f3d0' : '#bae6fd');
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(scoreStr, cx, cy + 0.5);
+        }
+      }
+
+      // Números dos passos visitados
+      const currentSq = path[visibleCount - 1];
+      for (let i = 0; i < visibleCount; i++) {
+        const sq = path[i];
+        if (sq === currentSq) continue;
+        const cx = ox + (sq & 7) * cell + cell / 2;
+        const cy = oy + (sq >> 3) * cell + cell / 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, cell * 0.25, 0, Math.PI * 2);
+        ctx.fillStyle = '#090e1a';
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = pathGradientColor(i / 63);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = `700 ${Math.max(9, Math.round(cell * 0.23))}px ui-monospace, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(i + 1), cx, cy + 0.5);
+      }
+
+      // Peça do Cavalo
+      const kx = ox + (currentSq & 7) * cell + cell / 2;
+      const ky = oy + (currentSq >> 3) * cell + cell / 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(kx, ky, cell * 0.37, 0, Math.PI * 2);
+      const grad = ctx.createRadialGradient(kx - 3, ky - 3, 2, kx, ky, cell * 0.38);
+      if (visibleCount === 64) {
+        grad.addColorStop(0, '#fde68a');
+        grad.addColorStop(1, '#d97706');
+      } else {
+        grad.addColorStop(0, '#34d399');
+        grad.addColorStop(1, '#047857');
+      }
+      ctx.fillStyle = grad;
+      ctx.shadowColor = visibleCount === 64 ? 'rgba(251,191,36,0.75)' : 'rgba(16,185,129,0.7)';
+      ctx.shadowBlur = 14;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#04120c';
+      ctx.font = `700 ${Math.round(cell * 0.5)}px serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('♞', kx, ky + cell * 0.03);
+      ctx.restore();
+
+      // Número do passo atual
+      ctx.fillStyle = '#fde68a';
+      ctx.font = `700 ${Math.max(9, Math.round(cell * 0.19))}px ui-monospace, monospace`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(visibleCount), ox + (currentSq & 7) * cell + cell - 4, oy + (currentSq >> 3) * cell + 9);
+
+      boardCanvas._geom = { ox, oy, cell, gridSize };
+    }
+
+    /* ========================================================================
+       8. VISUALIZADOR DA REDE NEURAL (CANVAS HiDPI + DIAGNÓSTICO)
+       ======================================================================== */
+    const nnCanvas = document.getElementById('nnCanvas');
+    const nnModalCanvas = document.getElementById('nnModalCanvas');
+
+    function activationToColor(val) {
+      const clamped = Math.max(-1, Math.min(1, val));
+      return clamped < 0
+        ? lerpColor([40, 53, 72], [6, 182, 212], -clamped)
+        : lerpColor([40, 53, 72], [16, 185, 129], clamped);
+    }
+
+    function getInspectedTrace() {
+      const activeDec = getActiveDecisionForInspection();
+      if (!activeDec) return null;
+      const dec = activeDec.decision;
+      const idx = (state.previewCandIdx !== null && dec.candidates[state.previewCandIdx])
+        ? state.previewCandIdx
+        : dec.chosenIdx;
+      return dec.candidates[idx];
+    }
+
+    function drawNeuralNetworkCanvas(canvas, detailed = false) {
+      const { ctx, w, h } = setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#090e1a';
+      ctx.fillRect(0, 0, w, h);
+
+      const net = state.displayedNet || (state.population[0] || null);
+      if (!net) return;
+
+      const arch = net.arch;
+      const diag = state.displayedTour ? state.displayedTour.diagnostics : null;
+      const weights = diag ? diag.weights : net.unpackWeights();
+      const trace = getInspectedTrace();
+
+      const padLeft = detailed ? 148 : 114;
+      const padRight = detailed ? 88 : 66;
+      const padTop = 28;
+      const padBot = 18;
+      const usableW = Math.max(120, w - padLeft - padRight);
+      const usableH = Math.max(120, h - padTop - padBot);
+
+      const numCols = arch.numHidden === 2 ? 4 : 3;
+      const colX = [];
+      for (let c = 0; c < numCols; c++) colX.push(padLeft + (usableW * c) / (numCols - 1));
+
+      const activeMap = new Map();
+      arch.activeInputs.forEach((featIdx, ai) => activeMap.set(featIdx, ai));
+
+      const inNodes = [];
+      for (let i = 0; i < 7; i++) {
+        inNodes.push({
+          x: colX[0],
+          y: padTop + (usableH * (i + 0.5)) / 7,
+          featIdx: i,
+          activeIdx: activeMap.has(i) ? activeMap.get(i) : -1,
+          enabled: activeMap.has(i)
+        });
+      }
+
+      const h1Nodes = [];
+      for (let j = 0; j < arch.h1; j++) h1Nodes.push({ x: colX[1], y: padTop + (usableH * (j + 0.5)) / arch.h1, idx: j });
+
+      const h2Nodes = [];
+      if (arch.numHidden === 2) {
+        for (let k = 0; k < arch.h2; k++) h2Nodes.push({ x: colX[2], y: padTop + (usableH * (k + 0.5)) / arch.h2, idx: k });
+      }
+
+      const outNode = { x: colX[numCols - 1], y: padTop + usableH / 2 };
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = `700 ${detailed ? 11 : 10}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('ENTRADAS (7)', colX[0], 14);
+      ctx.fillText(`OCULTA 1 (${arch.h1})`, colX[1], 14);
+      if (arch.numHidden === 2) ctx.fillText(`OCULTA 2 (${arch.h2})`, colX[2], 14);
+      ctx.fillText('SAÍDA', outNode.x, 14);
+
+      function drawSynapse(x1, y1, x2, y2, wVal, dimmed = false) {
+        const absW = Math.abs(wVal);
+        if (absW < 0.04) return;
+        const norm = Math.min(1, absW / 2.2);
+        const alpha = dimmed ? norm * 0.14 : (0.12 + norm * 0.72);
+        ctx.strokeStyle = wVal >= 0 ? `rgba(16, 185, 129, ${alpha.toFixed(2)})` : `rgba(244, 63, 94, ${alpha.toFixed(2)})`;
+        ctx.lineWidth = Math.max(0.6, norm * (detailed ? 3.2 : 2.5));
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      for (let j = 0; j < arch.h1; j++) {
+        const h1Off = diag && diag.h1Stats[j].status === 'OFF';
+        for (let i = 0; i < 7; i++) {
+          if (!inNodes[i].enabled) continue;
+          drawSynapse(inNodes[i].x, inNodes[i].y, h1Nodes[j].x, h1Nodes[j].y, weights.wInH1[j][inNodes[i].activeIdx], h1Off);
+        }
+      }
+
+      if (arch.numHidden === 1) {
+        for (let j = 0; j < arch.h1; j++) {
+          drawSynapse(h1Nodes[j].x, h1Nodes[j].y, outNode.x, outNode.y, weights.wOut[j], diag && diag.h1Stats[j].status === 'OFF');
+        }
+      } else {
+        for (let k = 0; k < arch.h2; k++) {
+          const h2Off = diag && diag.h2Stats[k].status === 'OFF';
+          for (let j = 0; j < arch.h1; j++) {
+            drawSynapse(h1Nodes[j].x, h1Nodes[j].y, h2Nodes[k].x, h2Nodes[k].y, weights.wH1H2[k][j], h2Off || (diag && diag.h1Stats[j].status === 'OFF'));
+          }
+          drawSynapse(h2Nodes[k].x, h2Nodes[k].y, outNode.x, outNode.y, weights.wOut[k], h2Off);
+        }
+      }
+
+      // Entradas
+      const rIn = detailed ? 12 : 9.5;
+      for (let i = 0; i < 7; i++) {
+        const node = inNodes[i];
+        const val = trace ? trace.fullInputs[i] : 0;
+        const imp = diag ? diag.inputImportance[i] : 0;
+
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, rIn, 0, Math.PI * 2);
+        ctx.fillStyle = node.enabled ? activationToColor(val * 2 - 1) : '#141c2c';
+        ctx.fill();
+        ctx.strokeStyle = node.enabled ? '#67e8f9' : '#334155';
+        ctx.lineWidth = node.enabled ? 1.5 : 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = node.enabled ? '#f8fafc' : '#475569';
+        ctx.font = `700 ${detailed ? 9 : 8}px ui-monospace, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(node.enabled ? (trace ? val.toFixed(1) : `x${i + 1}`) : '—', node.x, node.y + 0.5);
+
+        const labelX = node.x - rIn - 7;
+        ctx.textAlign = 'right';
+        ctx.fillStyle = node.enabled ? '#e2e8f0' : '#475569';
+        ctx.font = `600 ${detailed ? 11 : 10}px ui-sans-serif, system-ui, sans-serif`;
+        ctx.fillText(INPUT_DEFS[i].short, labelX, node.y - (diag && node.enabled ? 4 : 0));
+
+        if (diag && node.enabled) {
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = `700 ${detailed ? 9.5 : 8.5}px ui-monospace, monospace`;
+          ctx.fillText(`${imp.toFixed(0)}%`, labelX, node.y + 7);
+          const barW = detailed ? 42 : 28;
+          const bx = labelX - barW - 26;
+          if (bx > 4) {
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(bx, node.y + 4, barW, 4);
+            ctx.fillStyle = '#06b6d4';
+            ctx.fillRect(bx, node.y + 4, barW * Math.min(1, imp / 45), 4);
+          }
+        }
+      }
+
+      // Camadas Ocultas
+      function drawHiddenLayer(nodes, statsArr, actArr) {
+        const radius = Math.max(7.5, Math.min(detailed ? 16 : 12.5, (usableH / nodes.length) * 0.37));
+        for (let j = 0; j < nodes.length; j++) {
+          const node = nodes[j];
+          const st = statsArr ? statsArr[j] : null;
+          const val = actArr ? actArr[j] : 0;
+          const status = st ? st.status : 'ATIVO';
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, radius, 0, Math.PI * 2);
+          if (status === 'OFF') {
+            ctx.fillStyle = '#151d2c';
+            ctx.fill();
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          } else if (status === 'SAT') {
+            ctx.fillStyle = activationToColor(val);
+            ctx.fill();
+            ctx.setLineDash([3, 2]);
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = activationToColor(val);
+            if (st && st.contribPct >= 14) {
+              ctx.shadowColor = 'rgba(16, 185, 129, 0.55)';
+              ctx.shadowBlur = 10;
+            }
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = (st && st.contribPct >= 14) ? '#6ee7b7' : '#cbd5e1';
+            ctx.lineWidth = (st && st.contribPct >= 14) ? 2.2 : 1.4;
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          if (status === 'OFF' || status === 'SAT') {
+            ctx.fillStyle = status === 'SAT' ? '#fef3c7' : '#94a3b8';
+            ctx.font = `700 ${Math.max(7.5, radius * 0.65)}px ui-monospace, monospace`;
+            ctx.fillText(status, node.x, node.y + 0.5);
+          } else if (radius >= 9.5 && trace) {
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = `700 ${Math.max(8, radius * 0.62)}px ui-monospace, monospace`;
+            ctx.fillText(val.toFixed(1), node.x, node.y + 0.5);
+          }
+
+          if (st) {
+            const tx = node.x + radius + 5;
+            ctx.textAlign = 'left';
+            ctx.font = `700 ${detailed ? 10 : 8.5}px ui-monospace, monospace`;
+            ctx.fillStyle = status === 'OFF' ? '#64748b' : (status === 'SAT' ? '#fcd34d' : '#a7f3d0');
+            ctx.fillText(`${st.contribPct.toFixed(0)}%`, tx, node.y - 2);
+            const bw = detailed ? 34 : 22;
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(tx, node.y + 3, bw, 3.5);
+            ctx.fillStyle = status === 'OFF' ? '#475569' : (status === 'SAT' ? '#f59e0b' : '#10b981');
+            ctx.fillRect(tx, node.y + 3, bw * Math.min(1, st.contribPct / 35), 3.5);
+          }
+        }
+      }
+
+      drawHiddenLayer(h1Nodes, diag ? diag.h1Stats : null, trace ? trace.hidden1 : null);
+      if (arch.numHidden === 2) drawHiddenLayer(h2Nodes, diag ? diag.h2Stats : null, trace ? trace.hidden2 : null);
+
+      // Saída
+      const rOut = detailed ? 20 : 16;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(outNode.x, outNode.y, rOut, 0, Math.PI * 2);
+      ctx.fillStyle = '#172033';
+      ctx.shadowColor = 'rgba(251, 191, 36, 0.35)';
+      ctx.shadowBlur = 12;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = `700 ${detailed ? 11 : 9.5}px ui-monospace, monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(trace ? trace.score.toFixed(2) : '—', outNode.x, outNode.y + 0.5);
+
+      if (trace) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `600 9.5px ui-monospace, monospace`;
+        ctx.fillText(sqToNotation(trace.sq), outNode.x, outNode.y + rOut + 12);
+      }
+    }
+
+    function updateNNDiagnosticBanner() {
+      const diag = state.displayedTour ? state.displayedTour.diagnostics : null;
+      const activeEl = document.getElementById('nnActiveCount');
+      const satEl = document.getElementById('nnSatCount');
+      const offEl = document.getElementById('nnOffCount');
+      const banner = document.getElementById('nnDiagBanner');
+      const textEl = document.getElementById('nnDiagText');
+      const mBanner = document.getElementById('nnModalDiagBanner');
+      const mText = document.getElementById('nnModalDiagText');
+
+      if (!diag) {
+        activeEl.textContent = 'Ativos: —';
+        satEl.textContent = 'SAT: —';
+        offEl.textContent = 'OFF: —';
+        return;
+      }
+
+      activeEl.textContent = `Ativos: ${diag.activeCnt}/${diag.totalHidden}`;
+      satEl.textContent = `SAT: ${diag.satCnt}`;
+      offEl.textContent = `OFF: ${diag.offCnt}`;
+
+      let topFeat = 0, topVal = -1;
+      for (let i = 0; i < 7; i++) {
+        if (diag.inputImportance[i] > topVal) { topVal = diag.inputImportance[i]; topFeat = i; }
+      }
+      const topStr = `${INPUT_DEFS[topFeat].short} (${topVal.toFixed(0)}%)`;
+      const unused = diag.satCnt + diag.offCnt;
+
+      let cls = 'good';
+      let msg = `Dimensionamento equilibrado: ${diag.activeCnt}/${diag.totalHidden} neurônios ativos (${diag.satCnt} SAT, ${diag.offCnt} OFF). Entrada dominante: ${topStr}.`;
+      if (unused / diag.totalHidden >= 0.35 && state.generation >= 4) {
+        cls = 'warn';
+        msg = `Possível sobredimensionamento: ${unused}/${diag.totalHidden} neurônios ociosos/saturados. Reduzir a camada oculta pode acelerar a busca. Entrada dominante: ${topStr}.`;
+      } else if (unused === 0 && state.gensWithoutProgress >= 10) {
+        cls = 'limit';
+        msg = `Todos os ${diag.totalHidden} neurônios estão em uso intenso, mas há estagnação. Experimente aumentar neurônios ou usar 2 camadas ocultas. Entrada dominante: ${topStr}.`;
+      }
+
+      banner.className = `diag-banner ${cls}`;
+      textEl.textContent = msg;
+      mBanner.className = `diag-banner ${cls}`;
+      mText.textContent = msg;
+    }
+
+    function updateNNDetailTable() {
+      const tbody = document.getElementById('nnDetailTableBody');
+      const diag = state.displayedTour ? state.displayedTour.diagnostics : null;
+      if (!diag) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:12px;">Sem dados ainda.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = diag.allHidden.map(n => {
+        const cls = n.status === 'ATIVO' ? 'emerald' : (n.status === 'SAT' ? 'amber' : 'muted');
+        return `<tr>
+          <td><strong>${n.label}</strong></td>
+          <td><span class="tag ${cls}">${n.status}</span></td>
+          <td><strong>${n.contribPct.toFixed(1)}%</strong></td>
+          <td>${n.std.toFixed(3)}</td>
+          <td>${n.mean >= 0 ? '+' : ''}${n.mean.toFixed(3)}</td>
+          <td>${n.outStrength.toFixed(3)}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    /* ========================================================================
+       9. GRÁFICO DE EVOLUÇÃO COM MARCADORES DOURADOS DE NOVOS CAMINHOS
+       ======================================================================== */
+    const chartCanvas = document.getElementById('chartCanvas');
+    const chartTooltip = document.getElementById('chartTooltip');
+    let chartHoverIdx = -1;
+
+    function drawEvolutionChart() {
+      const { ctx, w, h } = setupHiDPICanvas(chartCanvas);
+      ctx.fillStyle = '#090e1a';
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 36, padR = 16, padT = 26, padB = 24;
+      const cw = Math.max(40, w - padL - padR);
+      const ch = Math.max(40, h - padT - padB);
+
+      const legends = [
+        { label: 'Recorde', color: '#f59e0b' },
+        { label: 'Melhor Gen', color: '#10b981' },
+        { label: 'Média (100)', color: '#06b6d4' },
+        { label: 'Pior Gen', color: '#64748b' },
+        { label: '★ Novo Caminho', color: '#fbbf24' }
+      ];
+      let lx = padL;
+      ctx.font = '600 10px ui-sans-serif, system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      for (const item of legends) {
+        ctx.fillStyle = item.color;
+        ctx.fillRect(lx, 10, 9, 3);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(item.label, lx + 12, 11.5);
+        lx += ctx.measureText(item.label).width + 22;
+      }
+
+      ctx.font = '600 9.5px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      for (const val of [0, 16, 32, 48, 64]) {
+        const y = padT + ch - (val / 64) * ch;
+        ctx.strokeStyle = val === 64 ? 'rgba(251, 191, 36, 0.35)' : 'rgba(31, 45, 70, 0.7)';
+        ctx.lineWidth = val === 64 ? 1.2 : 1;
+        ctx.save();
+        if (val === 64) ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + cw, y);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = val === 64 ? '#fbbf24' : '#64748b';
+        ctx.fillText(String(val), padL - 6, y);
+      }
+
+      const hist = state.history;
+      if (hist.length === 0) {
+        ctx.fillStyle = '#475569';
+        ctx.textAlign = 'center';
+        ctx.font = '600 12px ui-sans-serif, system-ui, sans-serif';
+        ctx.fillText('O gráfico de evolução e marcadores dourados aparecerão aqui', padL + cw / 2, padT + ch / 2);
+        chartCanvas._geom = null;
+        return;
+      }
+
+      const n = hist.length;
+      const xFor = (i) => n === 1 ? padL + cw / 2 : padL + (i / (n - 1)) * cw;
+      const yFor = (v) => padT + ch - (Math.max(0, Math.min(64, v)) / 64) * ch;
+
+      // Marcadores verticais: Onda de Mutação (rosa) e Novos Caminhos Exclusivos (dourado)
+      for (let i = 0; i < n; i++) {
+        const x = xFor(i);
+        if (hist[i].isWave) {
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.16)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(x, padT);
+          ctx.lineTo(x, padT + ch);
+          ctx.stroke();
+        }
+        if (hist[i].newPaths > 0) {
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.32)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(x, padT);
+          ctx.lineTo(x, padT + ch);
+          ctx.stroke();
+        }
+      }
+
+      // Área sob a média
+      ctx.beginPath();
+      ctx.moveTo(xFor(0), yFor(0));
+      for (let i = 0; i < n; i++) ctx.lineTo(xFor(i), yFor(hist[i].mean));
+      ctx.lineTo(xFor(n - 1), yFor(0));
+      ctx.closePath();
+      const areaGrad = ctx.createLinearGradient(0, padT, 0, padT + ch);
+      areaGrad.addColorStop(0, 'rgba(6, 182, 212, 0.22)');
+      areaGrad.addColorStop(1, 'rgba(6, 182, 212, 0.01)');
+      ctx.fillStyle = areaGrad;
+      ctx.fill();
+
+      function plotSeries(accessor, color, width, dashed = false) {
+        ctx.save();
+        if (dashed) ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const x = xFor(i), y = yFor(accessor(hist[i]));
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      plotSeries(d => d.worst, 'rgba(148, 163, 184, 0.45)', 1.2, true);
+      plotSeries(d => d.mean, '#06b6d4', 2.0);
+      plotSeries(d => d.best, '#10b981', 1.8);
+      plotSeries(d => d.record, '#f59e0b', 2.2);
+
+      // Pontos dourados no topo para gerações que descobriram novos caminhos
+      for (let i = 0; i < n; i++) {
+        if (hist[i].newPaths > 0) {
+          const x = xFor(i);
+          const y = yFor(64);
+          ctx.beginPath();
+          ctx.arc(x, y, Math.min(6, 3.2 + hist[i].newPaths * 0.7), 0, Math.PI * 2);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fill();
+          ctx.strokeStyle = '#090e1a';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 9.5px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('G1', padL, h - 8);
+      if (n > 1) {
+        ctx.textAlign = 'right';
+        ctx.fillText(`G${hist[n - 1].gen}`, padL + cw, h - 8);
+      }
+
+      if (chartHoverIdx >= 0 && chartHoverIdx < n) {
+        const hx = xFor(chartHoverIdx);
+        ctx.strokeStyle = 'rgba(241, 245, 249, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(hx, padT);
+        ctx.lineTo(hx, padT + ch);
+        ctx.stroke();
+      }
+
+      chartCanvas._geom = { padL, cw, n };
+    }
+
+    /* ========================================================================
+       10. ATUALIZAÇÃO DE TODA A UI (KPIs, 4 ABAS, TABULEIRO, NN, GRÁFICO)
+       ======================================================================== */
+    function getSortedLineages() {
+      return Array.from(state.lineageStats.values())
+        .filter(l => l.pathsCount > 0)
+        .sort((a, b) => (b.totalPts - a.totalPts) || (b.pathsCount - a.pathsCount) || (a.lineageId - b.lineageId));
+    }
+
+    function getSortedGenerations() {
+      return state.history
+        .filter(g => g.newPaths > 0)
+        .sort((a, b) => (b.newPaths - a.newPaths) || (b.bonusPts - a.bonusPts) || (a.gen - b.gen));
+    }
+
+    function updateAllUI() {
+      // Cabeçalho
+      document.getElementById('hdrOrigin').textContent = sqToNotation(state.startSq);
+      document.getElementById('hdrTopology').textContent = formatTopology(state.arch);
+      document.getElementById('hdrGenes').textContent = String(countGenes(state.arch));
+      document.getElementById('hdrTime').textContent = formatTime(state.elapsedMs);
+
+      // Barra de Meta
+      const found = state.championPaths.length;
+      const pct = Math.min(100, Math.round((found / Math.max(1, state.targetPaths)) * 100));
+      document.getElementById('goalStatusPill').textContent = `${found} / ${state.targetPaths} encontrados`;
+      document.getElementById('goalProgressText').textContent = `Caminhos Exclusivos: ${found} / ${state.targetPaths}`;
+      document.getElementById('goalProgressPct').textContent = `${pct}%`;
+      document.getElementById('goalProgressBar').style.width = `${pct}%`;
+
+      // Botões principais
+      const btnStart = document.getElementById('btnStartPause');
+      if (state.goalReached) {
+        btnStart.textContent = '🏆 Meta Concluída';
+        btnStart.disabled = true;
+        document.getElementById('btnStepGen').disabled = true;
+      } else {
+        btnStart.disabled = false;
+        document.getElementById('btnStepGen').disabled = state.running;
+        btnStart.textContent = state.running ? '⏸ Pausar Caça' : (state.generation > 0 ? '▶ Retomar Caça' : '▶ Iniciar Caça');
+      }
+
+      // Banner de Meta Concluída
+      const vBanner = document.getElementById('victoryBanner');
+      if (state.goalReached) {
+        vBanner.classList.add('visible');
+        const topL = getSortedLineages()[0];
+        document.getElementById('victoryBannerText').innerHTML =
+          `<strong>META CONCLUÍDA!</strong> — <strong>${found} caminhos exclusivos</strong> descobertos em <strong>${state.generation} gerações</strong> (${formatTime(state.elapsedMs)}) · Líder: <strong>Linhagem #${topL ? topL.lineageId : '—'} (${topL ? topL.totalPts : 0} pts)</strong>`;
+      } else {
+        vBanner.classList.remove('visible');
+      }
+
+      // Badge do tabuleiro
+      document.getElementById('boardHorseBadge').textContent = state.displayedMeta
+        ? state.displayedMeta.label
+        : `Origem ${sqToNotation(state.startSq)} · Clique p/ mudar`;
+
+      document.getElementById('boardHintText').textContent = state.running
+        ? 'Caça em andamento... Pause ou resete para mudar a casa inicial.'
+        : 'Clique em qualquer casa (ou em uma candidata) para definir origem / inspecionar nota.';
+
+      // Tendência & KPIs
+      const trend = computeGlobalTrend();
+      document.getElementById('trendBanner').className = `trend-banner ${trend.cls}`;
+      document.getElementById('trendStatus').textContent = trend.status;
+      document.getElementById('trendDesc').textContent = trend.desc;
+      document.getElementById('trendStagBadge').textContent = `Sem progresso: ${state.gensWithoutProgress}g`;
+
+      document.getElementById('badgeMutRate').innerHTML = `Mutação: <strong>${Math.round(state.mutationRate * 100)}%</strong>`;
+      document.getElementById('badgeWaves').innerHTML = `Ondas Diversidade: <strong>${state.waveCount}</strong>`;
+
+      const last = state.history.length > 0 ? state.history[state.history.length - 1] : null;
+      const sortedLineages = getSortedLineages();
+      const leader = sortedLineages[0];
+
+      document.getElementById('kpiGen').textContent = String(state.generation);
+      document.getElementById('kpiExclusive').textContent = `${found} / ${state.targetPaths}`;
+      document.getElementById('kpiDuplicates').textContent = String(state.totalDuplicatesBlocked);
+      document.getElementById('kpiRecord').textContent = `${state.globalRecord} / 64`;
+      document.getElementById('kpiMean').textContent = last ? `${last.mean.toFixed(1)} / 64` : '0.0 / 64';
+      document.getElementById('kpiLeader').textContent = leader ? `Lin. #${leader.lineageId} (${leader.totalPts}p)` : '—';
+
+      // Atualiza 4 Abas
+      renderTabs(sortedLineages, getSortedGenerations());
+
+      // Inspeção + Canvas
+      updateInspectorUI();
+      drawBoard();
+      drawNeuralNetworkCanvas(nnCanvas, false);
+      updateNNDiagnosticBanner();
+      drawEvolutionChart();
+
+      if (document.getElementById('nnModal').classList.contains('open')) {
+        drawNeuralNetworkCanvas(nnModalCanvas, true);
+        updateNNDetailTable();
+      }
+    }
+
+    function renderTabs(sortedLineages, sortedGens) {
+      // Contadores nas abas
+      document.getElementById('tabCountFeed').textContent = String(state.feed.length);
+      document.getElementById('tabCountLineages').textContent = String(sortedLineages.length);
+      document.getElementById('tabCountGens').textContent = String(sortedGens.length);
+      document.getElementById('tabCountGallery').textContent = String(state.championPaths.length);
+
+      // Aba 1: Feed em Tempo Real
+      const feedEl = document.getElementById('feedList');
+      const items = state.feedFilter === 'onlyNew'
+        ? state.feed.filter(f => f.type === 'discovery')
+        : state.feed;
+
+      if (items.length === 0) {
+        feedEl.innerHTML = `<div class="feed-item summary">${state.feedFilter === 'onlyNew' ? 'Nenhum caminho exclusivo encontrado ainda.' : 'Nenhuma geração executada ainda.'}</div>`;
+      } else {
+        feedEl.innerHTML = items.slice(0, 120).map(item => {
+          if (item.type === 'discovery') {
+            return `<div class="feed-item discovery" data-load-path="${item.pathNum}">
+              <span>🏆 ${item.text}</span>
+              <span class="tag amber">Ver #${item.pathNum}</span>
+            </div>`;
+          }
+          if (item.type === 'wave') {
+            return `<div class="feed-item wave"><span>${item.text}</span></div>`;
+          }
+          return `<div class="feed-item summary"><span>${item.text}</span></div>`;
+        }).join('');
+      }
+
+      // Aba 2: Ranking de Cavalos (Linhagens)
+      const linBody = document.getElementById('lineageTableBody');
+      if (sortedLineages.length === 0) {
+        linBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:14px;">Nenhum caminho exclusivo encontrado ainda.</td></tr>';
+      } else {
+        linBody.innerHTML = sortedLineages.map((l, idx) => {
+          const rCls = idx === 0 ? 'rank-1' : (idx === 1 ? 'rank-2' : (idx === 2 ? 'rank-3' : ''));
+          const gensStr = l.winGens.length > 6
+            ? `G${l.winGens.slice(0, 5).join(', G')} (+${l.winGens.length - 5})`
+            : l.winGens.map(g => `G${g}`).join(', ');
+          return `<tr>
+            <td class="rank-medal ${rCls}">#${idx + 1}</td>
+            <td><strong>Cavalo / Linhagem #${l.lineageId}</strong></td>
+            <td><span class="tag amber">${l.pathsCount}</span></td>
+            <td style="color:#34d399;font-weight:700;">${l.totalPts} pts</td>
+            <td style="color:var(--text-secondary);font-size:0.72rem;">${gensStr}</td>
+            <td>Geração ${l.lastActiveGen}</td>
+          </tr>`;
+        }).join('');
+      }
+
+      // Aba 3: Ranking de Gerações
+      const genBody = document.getElementById('genRankTableBody');
+      if (sortedGens.length === 0) {
+        genBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:14px;">Nenhuma geração com descobertas ainda.</td></tr>';
+      } else {
+        genBody.innerHTML = sortedGens.slice(0, 100).map((g, idx) => {
+          const rCls = idx === 0 ? 'rank-1' : (idx === 1 ? 'rank-2' : (idx === 2 ? 'rank-3' : ''));
+          return `<tr>
+            <td class="rank-medal ${rCls}">#${idx + 1}</td>
+            <td><strong>Geração #${g.gen}</strong></td>
+            <td><span class="tag emerald">+${g.newPaths}</span></td>
+            <td><span class="tag rose">${g.duplicates}</span></td>
+            <td style="color:#fcd34d;font-weight:700;">+${g.bonusPts} pts</td>
+            <td>${g.mean.toFixed(1)} / 64</td>
+          </tr>`;
+        }).join('');
+      }
+
+      // Aba 4: Histórico de Caminhos Campeões
+      const grid = document.getElementById('pathsGrid');
+      if (state.championPaths.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); font-size:0.78rem; padding:18px;">Os caminhos exclusivos de 64 passos aparecerão aqui conforme forem descobertos.</div>';
+      } else {
+        grid.innerHTML = state.championPaths.slice().reverse().map(p => {
+          const sel = state.selectedGalleryPathNum === p.pathNum ? ' selected' : '';
+          const diffLabel = p.pathNum === 1 ? '100% (1º Caminho)' : `${p.diffPct}% diferente`;
+          return `<div class="path-card${sel}" data-load-path="${p.pathNum}">
+            <div class="path-card-top">
+              <span style="color:#fbbf24;">★ Caminho #${p.pathNum}</span>
+              <span style="color:#34d399;">+${p.bonusPts} pts</span>
+            </div>
+            <div class="path-card-meta">
+              <span>Cavalo #${p.horseId} (Lin. #${p.lineageId})</span>
+              <span>Gen #${p.gen}</span>
+            </div>
+            <div class="path-card-diff">Diferença: ${diffLabel} · Fim: ${sqToNotation(p.path[63])}</div>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    function updateInspectorUI() {
+      const tour = state.displayedTour;
+      const slider = document.getElementById('stepSlider');
+      const total = tour ? tour.path.length : 1;
+
+      slider.max = String(total);
+      state.inspectStep = Math.max(1, Math.min(total, state.inspectStep));
+      slider.value = String(state.inspectStep);
+
+      const currSq = tour ? tour.path[state.inspectStep - 1] : state.startSq;
+      document.getElementById('boardProgressPill').textContent = `${state.inspectStep} / ${total}`;
+      document.getElementById('inspectStepLabel').textContent = `Passo ${state.inspectStep} / ${total} (${sqToNotation(currSq)})`;
+      document.getElementById('btnPlayReplay').textContent = state.replayPlaying ? '⏸ Pausar' : '▶ Animar';
+
+      const strip = document.getElementById('candidateStrip');
+      const activeDec = getActiveDecisionForInspection();
+      if (!tour) {
+        strip.innerHTML = '<span style="font-size:0.73rem; color:var(--text-muted);">Inicie a caça ou avance +1 geração para inspecionar as notas da rede neural.</span>';
+      } else if (!activeDec || activeDec.isTerminal) {
+        strip.innerHTML = total === 64
+          ? '<span style="font-size:0.75rem; color:#fcd34d; font-weight:700;">🏆 64/64 concluído! Arraste o slider para inspecionar qualquer salto e suas candidatas.</span>'
+          : '<span style="font-size:0.74rem; color:#fda4af;">Fim da tentativa (beco sem saída). Arraste o slider para revisar saltos anteriores.</span>';
+      } else {
+        const dec = activeDec.decision;
+        const indexed = dec.candidates.map((c, idx) => ({ c, idx })).sort((a, b) => b.c.score - a.c.score);
+        strip.innerHTML = indexed.map(({ c, idx }) => {
+          const isChosen = idx === dec.chosenIdx;
+          const isPreview = state.previewCandIdx === idx;
+          return `<button class="cand-chip${isChosen ? ' chosen' : ''}${isPreview ? ' previewing' : ''}" data-cand-idx="${idx}">${isChosen ? '★ ' : ''}${sqToNotation(c.sq)}: ${c.score.toFixed(2)}</button>`;
+        }).join('');
+      }
+    }
+
+    /* ========================================================================
+       11. LOOP PRINCIPAL (Lento, Rápido, Turbo 5x, Turbo 20x)
+       ======================================================================== */
+    function mainLoop(ts) {
+      if (!state.lastTickTs) state.lastTickTs = ts;
+      const dt = Math.min(100, ts - state.lastTickTs);
+      state.lastTickTs = ts;
+
+      if (state.replayPlaying && state.displayedTour) {
+        state.replayAccumMs += dt;
+        if (state.replayAccumMs >= 130) {
+          state.replayAccumMs = 0;
+          if (state.inspectStep < state.displayedTour.path.length) {
+            state.inspectStep++;
+            state.previewCandIdx = null;
+            updateInspectorUI();
+            drawBoard();
+            drawNeuralNetworkCanvas(nnCanvas, false);
+          } else {
+            state.replayPlaying = false;
+            updateInspectorUI();
+          }
+        }
+      }
+
+      if (state.running && !state.goalReached) {
+        state.elapsedMs += dt;
+
+        if (state.speed === 'turbo20' || state.speed === 'turbo5') {
+          const maxGens = state.speed === 'turbo20' ? 20 : 5;
+          const budgetMs = state.speed === 'turbo20' ? 18 : 12;
+          const t0 = performance.now();
+          let ran = 0;
+          while (!state.goalReached && ran < maxGens && (performance.now() - t0) < budgetMs) {
+            runOneGeneration();
+            ran++;
+          }
+          if (!state.goalReached && ran > 0) {
+            refreshDisplayedTour(true);
+            updateAllUI();
+          }
+        } else if (state.speed === 'fast') {
+          state.fastAccumMs += dt;
+          if (state.fastAccumMs >= 100) {
+            state.fastAccumMs = 0;
+            runOneGeneration();
+            if (!state.goalReached) {
+              refreshDisplayedTour(true);
+              updateAllUI();
+            }
+          } else {
+            document.getElementById('hdrTime').textContent = formatTime(state.elapsedMs);
+          }
+        } else {
+          // Lento / Visual
+          if (!state.slowModeAnimating) {
+            runOneGeneration();
+            if (!state.goalReached) {
+              refreshDisplayedTour(false);
+              state.inspectStep = 1;
+              state.slowModeAnimating = true;
+              state.slowAccumMs = 0;
+              updateAllUI();
+            }
+          } else if (state.displayedTour) {
+            state.slowAccumMs += dt;
+            if (state.slowAccumMs >= 70) {
+              state.slowAccumMs = 0;
+              if (state.inspectStep < state.displayedTour.path.length) {
+                state.inspectStep++;
+                updateInspectorUI();
+                drawBoard();
+                drawNeuralNetworkCanvas(nnCanvas, false);
+                document.getElementById('hdrTime').textContent = formatTime(state.elapsedMs);
+              } else {
+                state.slowModeAnimating = false;
+              }
+            }
+          }
+        }
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    /* ========================================================================
+       12. EXPORTAÇÃO JSON, MODAIS & LABORATÓRIO DE ARQUITETURA
+       ======================================================================== */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function exportHistoryJson() {
+      if (state.championPaths.length === 0) {
+        showToast('Nenhum caminho exclusivo para exportar ainda.');
+        return;
+      }
+      const payload = {
+        app: 'Passeio do Cavalo — Neuroevolução v2',
+        origin: sqToNotation(state.startSq),
+        topology: formatTopology(state.arch),
+        generations: state.generation,
+        totalExclusivePaths: state.championPaths.length,
+        totalDuplicatesBlocked: state.totalDuplicatesBlocked,
+        paths: state.championPaths.map(p => ({
+          pathNumber: p.pathNum,
+          horseId: p.horseId,
+          lineageId: p.lineageId,
+          generation: p.gen,
+          bonusPoints: p.bonusPts,
+          differencePct: p.diffPct,
+          squares: Array.from(p.path).map(sqToNotation)
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `passeio_cavalo_${state.championPaths.length}_caminhos_${sqToNotation(state.startSq)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Histórico de ${state.championPaths.length} caminhos exportado em JSON!`);
+    }
+
+    function openVictoryModal() {
+      const topL = getSortedLineages()[0];
+      const topG = getSortedGenerations()[0];
+      document.getElementById('vicPaths').textContent = String(state.championPaths.length);
+      document.getElementById('vicGenTime').textContent = `G${state.generation} · ${formatTime(state.elapsedMs)}`;
+      document.getElementById('vicTopLineage').textContent = topL ? `Lin. #${topL.lineageId} (${topL.totalPts}p)` : '—';
+      document.getElementById('vicTopGen').textContent = topG ? `Gen #${topG.gen} (+${topG.newPaths})` : '—';
+      document.getElementById('vicNewGoalInput').value = String(Math.min(500, state.targetPaths + 10));
+      document.getElementById('victoryModal').classList.add('open');
+    }
+
+    function closeVictoryModal() {
+      document.getElementById('victoryModal').classList.remove('open');
+    }
+
+    function openNNModal() {
+      document.getElementById('nnModal').classList.add('open');
+      document.getElementById('nnModalSubtitle').textContent =
+        `Topologia ${formatTopology(state.arch)} (${countGenes(state.arch)} genes) · ${state.displayedMeta ? state.displayedMeta.label : ''}`;
+      requestAnimationFrame(() => {
+        drawNeuralNetworkCanvas(nnModalCanvas, true);
+        updateNNDetailTable();
+      });
+    }
+
+    function closeNNModal() {
+      document.getElementById('nnModal').classList.remove('open');
+    }
+
+    function initArchitectureLabUI() {
+      const container = document.getElementById('featureChecks');
+      container.innerHTML = INPUT_DEFS.map(f => `
+        <label class="check-item">
+          <input type="checkbox" data-feat="${f.id}" checked />
+          <span><strong>${f.name}</strong><small>${f.desc}</small></span>
+        </label>
+      `).join('');
+
+      container.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const checked = Array.from(container.querySelectorAll('input:checked')).map(el => Number(el.dataset.feat));
+          if (checked.length === 0) {
+            chk.checked = true;
+            showToast('Mantenha pelo menos 1 variável de entrada ativa.');
+            return;
+          }
+          state.pendingArch.activeInputs = checked;
+          updateLabPreview();
+        });
+      });
+
+      document.getElementById('btnLayer1').addEventListener('click', () => {
+        state.pendingArch.numHidden = 1;
+        document.getElementById('btnLayer1').classList.add('active');
+        document.getElementById('btnLayer2').classList.remove('active');
+        document.getElementById('rowH2').style.display = 'none';
+        updateLabPreview();
+      });
+
+      document.getElementById('btnLayer2').addEventListener('click', () => {
+        state.pendingArch.numHidden = 2;
+        document.getElementById('btnLayer2').classList.add('active');
+        document.getElementById('btnLayer1').classList.remove('active');
+        document.getElementById('rowH2').style.display = 'block';
+        updateLabPreview();
+      });
+
+      document.getElementById('rngH1').addEventListener('input', (e) => {
+        state.pendingArch.h1 = Number(e.target.value);
+        document.getElementById('lblH1').textContent = String(state.pendingArch.h1);
+        updateLabPreview();
+      });
+
+      document.getElementById('rngH2').addEventListener('input', (e) => {
+        state.pendingArch.h2 = Number(e.target.value);
+        document.getElementById('lblH2').textContent = String(state.pendingArch.h2);
+        updateLabPreview();
+      });
+
+      document.getElementById('chkMultiOrigin').addEventListener('change', (e) => {
+        state.multiOrigin = e.target.checked;
+      });
+
+      document.getElementById('btnApplyLab').addEventListener('click', () => {
+        state.running = false;
+        closeVictoryModal();
+        state.arch = {
+          numHidden: state.pendingArch.numHidden,
+          h1: state.pendingArch.h1,
+          h2: state.pendingArch.h2,
+          activeInputs: [...state.pendingArch.activeInputs]
+        };
+        initSimulation();
+        updateLabPreview();
+        updateAllUI();
+        showToast(`Arquitetura aplicada: ${formatTopology(state.arch)} (${countGenes(state.arch)} genes).`);
+      });
+
+      document.getElementById('btnToggleLab').addEventListener('click', () => {
+        const open = document.getElementById('labContent').classList.toggle('open');
+        document.getElementById('btnToggleLab').setAttribute('aria-expanded', String(open));
+        document.getElementById('labToggleArrow').textContent = open ? '▲ Recolher configurações' : '▼ Expandir configurações';
+      });
+
+      updateLabPreview();
+    }
+
+    function updateLabPreview() {
+      document.getElementById('labPreviewTopo').textContent = formatTopology(state.pendingArch);
+      document.getElementById('labPreviewGenes').textContent = `${countGenes(state.pendingArch)} genes`;
+      const differs =
+        state.pendingArch.numHidden !== state.arch.numHidden ||
+        state.pendingArch.h1 !== state.arch.h1 ||
+        (state.pendingArch.numHidden === 2 && state.pendingArch.h2 !== state.arch.h2) ||
+        state.pendingArch.activeInputs.join(',') !== state.arch.activeInputs.join(',');
+      document.getElementById('labPendingNote').classList.toggle('visible', differs);
+    }
+
+    /* ========================================================================
+       13. EVENTOS DE INTERAÇÃO
+       ======================================================================== */
+    function bindEvents() {
+      // Meta de caminhos exclusivos
+      document.getElementById('inputGoal').addEventListener('change', (e) => {
+        const val = Math.max(1, Math.min(500, parseInt(e.target.value, 10) || 10));
+        e.target.value = String(val);
+        state.targetPaths = val;
+        if (state.championPaths.length < state.targetPaths) {
+          state.goalReached = false;
+        } else if (state.championPaths.length >= state.targetPaths) {
+          state.goalReached = true;
+          state.running = false;
+        }
+        updateAllUI();
+      });
+
+      // Clique no tabuleiro: inspeciona candidata (se clicou em uma) OU muda casa inicial (se pausado)
+      boardCanvas.addEventListener('click', (e) => {
+        const geom = boardCanvas._geom;
+        if (!geom) return;
+        const rect = boardCanvas.getBoundingClientRect();
+        const col = Math.floor((e.clientX - rect.left - geom.ox) / geom.cell);
+        const row = Math.floor((e.clientY - rect.top - geom.oy) / geom.cell);
+        if (col < 0 || col >= 8 || row < 0 || row >= 8) return;
+        const sq = row * 8 + col;
+
+        // Se está inspecionando um passo intermediário, verifica se clicou em uma candidata
+        const activeDec = getActiveDecisionForInspection();
+        if (activeDec && !activeDec.isTerminal && !state.running) {
+          const candIdx = activeDec.decision.candidates.findIndex(c => c.sq === sq);
+          if (candIdx !== -1) {
+            state.previewCandIdx = (state.previewCandIdx === candIdx) ? null : candIdx;
+            updateInspectorUI();
+            drawBoard();
+            drawNeuralNetworkCanvas(nnCanvas, false);
+            return;
+          }
+        }
+
+        if (state.running) {
+          showToast('Pause a caça antes de alterar a casa inicial.');
+          return;
+        }
+        if (sq !== state.startSq) {
+          state.startSq = sq;
+          initSimulation();
+          updateAllUI();
+          showToast(`Origem alterada para ${sqToNotation(sq)}.`);
+        }
+      });
+
+      // Controles principais
+      document.getElementById('btnStartPause').addEventListener('click', () => {
+        if (state.goalReached) return;
+        state.running = !state.running;
+        if (state.running) {
+          state.replayPlaying = false;
+          state.lastTickTs = performance.now();
+        }
+        updateAllUI();
+      });
+
+      document.getElementById('btnStepGen').addEventListener('click', () => {
+        if (state.running || state.goalReached) return;
+        const t0 = performance.now();
+        runOneGeneration();
+        state.elapsedMs += Math.max(1, performance.now() - t0);
+        if (!state.goalReached) {
+          refreshDisplayedTour(true);
+          updateAllUI();
+        }
+      });
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        state.running = false;
+        closeVictoryModal();
+        initSimulation();
+        updateAllUI();
+        showToast('Simulação resetada — 100 novas linhagens aleatórias prontas.');
+      });
+
+      // Velocidade
+      document.querySelectorAll('[data-speed]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          state.speed = e.currentTarget.dataset.speed;
+          state.slowModeAnimating = false;
+          document.querySelectorAll('[data-speed]').forEach(b => b.classList.remove('active'));
+          e.currentTarget.classList.add('active');
+        });
+      });
+
+      // Inspeção Passo a Passo
+      document.getElementById('stepSlider').addEventListener('input', (e) => {
+        state.replayPlaying = false;
+        state.inspectStep = Number(e.target.value);
+        state.previewCandIdx = null;
+        updateInspectorUI();
+        drawBoard();
+        drawNeuralNetworkCanvas(nnCanvas, false);
+      });
+
+      document.getElementById('btnFirstStep').addEventListener('click', () => {
+        state.replayPlaying = false; state.inspectStep = 1; state.previewCandIdx = null;
+        updateInspectorUI(); drawBoard(); drawNeuralNetworkCanvas(nnCanvas, false);
+      });
+      document.getElementById('btnPrevStep').addEventListener('click', () => {
+        state.replayPlaying = false; if (state.inspectStep > 1) state.inspectStep--; state.previewCandIdx = null;
+        updateInspectorUI(); drawBoard(); drawNeuralNetworkCanvas(nnCanvas, false);
+      });
+      document.getElementById('btnNextStep').addEventListener('click', () => {
+        state.replayPlaying = false;
+        const max = state.displayedTour ? state.displayedTour.path.length : 1;
+        if (state.inspectStep < max) state.inspectStep++; state.previewCandIdx = null;
+        updateInspectorUI(); drawBoard(); drawNeuralNetworkCanvas(nnCanvas, false);
+      });
+      document.getElementById('btnLastStep').addEventListener('click', () => {
+        state.replayPlaying = false;
+        state.inspectStep = state.displayedTour ? state.displayedTour.path.length : 1; state.previewCandIdx = null;
+        updateInspectorUI(); drawBoard(); drawNeuralNetworkCanvas(nnCanvas, false);
+      });
+      document.getElementById('btnPlayReplay').addEventListener('click', () => {
+        if (!state.displayedTour) return;
+        state.running = false;
+        if (state.inspectStep >= state.displayedTour.path.length) state.inspectStep = 1;
+        state.replayPlaying = !state.replayPlaying;
+        state.replayAccumMs = 0;
+        state.previewCandIdx = null;
+        updateAllUI();
+      });
+      document.getElementById('chkShowScores').addEventListener('change', drawBoard);
+
+      document.getElementById('candidateStrip').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-cand-idx]');
+        if (!chip) return;
+        const idx = Number(chip.dataset.candIdx);
+        state.previewCandIdx = (state.previewCandIdx === idx) ? null : idx;
+        updateInspectorUI();
+        drawBoard();
+        drawNeuralNetworkCanvas(nnCanvas, false);
+      });
+
+      // Abas Analíticas
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const tab = e.currentTarget.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+          e.currentTarget.classList.add('active');
+          document.getElementById(`panel-${tab}`).classList.add('active');
+        });
+      });
+
+      // Filtro do Feed
+      document.getElementById('btnFilterAll').addEventListener('click', () => {
+        state.feedFilter = 'all';
+        document.getElementById('btnFilterAll').classList.add('active');
+        document.getElementById('btnFilterOnlyNew').classList.remove('active');
+        renderTabs(getSortedLineages(), getSortedGenerations());
+      });
+      document.getElementById('btnFilterOnlyNew').addEventListener('click', () => {
+        state.feedFilter = 'onlyNew';
+        document.getElementById('btnFilterOnlyNew').classList.add('active');
+        document.getElementById('btnFilterAll').classList.remove('active');
+        renderTabs(getSortedLineages(), getSortedGenerations());
+      });
+
+      // Cliques no Feed e na Galeria para carregar caminho salvo
+      document.getElementById('feedList').addEventListener('click', (e) => {
+        const el = e.target.closest('[data-load-path]');
+        if (el) loadSavedPathForInspection(Number(el.dataset.loadPath));
+      });
+      document.getElementById('pathsGrid').addEventListener('click', (e) => {
+        const el = e.target.closest('[data-load-path]');
+        if (el) loadSavedPathForInspection(Number(el.dataset.loadPath));
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', exportHistoryJson);
+      document.getElementById('btnVicExportJson').addEventListener('click', exportHistoryJson);
+
+      // Banner e Modal de Meta Concluída
+      document.getElementById('btnBannerModal').addEventListener('click', openVictoryModal);
+      document.getElementById('btnBannerContinue').addEventListener('click', () => {
+        state.targetPaths = Math.min(500, state.targetPaths + 5);
+        document.getElementById('inputGoal').value = String(state.targetPaths);
+        state.goalReached = false;
+        state.running = true;
+        state.lastTickTs = performance.now();
+        updateAllUI();
+        showToast(`Nova meta definida para ${state.targetPaths} caminhos exclusivos!`);
+      });
+
+      document.getElementById('btnVicKeepHunting').addEventListener('click', () => {
+        const newGoal = Math.max(state.championPaths.length + 1, Math.min(500, parseInt(document.getElementById('vicNewGoalInput').value, 10) || (state.targetPaths + 10)));
+        state.targetPaths = newGoal;
+        document.getElementById('inputGoal').value = String(newGoal);
+        state.goalReached = false;
+        state.running = true;
+        state.lastTickTs = performance.now();
+        closeVictoryModal();
+        updateAllUI();
+        showToast(`Continuando a caça até ${newGoal} caminhos exclusivos!`);
+      });
+
+      document.getElementById('btnVicOpenGallery').addEventListener('click', () => {
+        closeVictoryModal();
+        document.querySelector('[data-tab="gallery"]').click();
+      });
+      document.getElementById('btnCloseVictory').addEventListener('click', closeVictoryModal);
+      document.getElementById('btnVicDismiss').addEventListener('click', closeVictoryModal);
+      document.getElementById('victoryModal').addEventListener('click', (e) => {
+        if (e.target.id === 'victoryModal') closeVictoryModal();
+      });
+
+      // Modal da Rede Neural
+      document.getElementById('btnExpandNN').addEventListener('click', openNNModal);
+      document.getElementById('btnCloseNNModal').addEventListener('click', closeNNModal);
+      document.getElementById('nnModal').addEventListener('click', (e) => {
+        if (e.target.id === 'nnModal') closeNNModal();
+      });
+
+      // Hover no Gráfico
+      chartCanvas.addEventListener('mousemove', (e) => {
+        const geom = chartCanvas._geom;
+        if (!geom || geom.n === 0) return;
+        const rect = chartCanvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const frac = Math.max(0, Math.min(1, (mx - geom.padL) / geom.cw));
+        const idx = geom.n === 1 ? 0 : Math.round(frac * (geom.n - 1));
+        chartHoverIdx = idx;
+        drawEvolutionChart();
+
+        const d = state.history[idx];
+        chartTooltip.style.display = 'block';
+        chartTooltip.innerHTML = `
+          <div style="color:#f8fafc;font-weight:700;margin-bottom:2px;">Geração #${d.gen}</div>
+          <div style="color:#fbbf24;">★ Novos Caminhos: ${d.newPaths} (+${d.bonusPts} pts)</div>
+          <div style="color:#fb7185;">Repetidos Bloq.: ${d.duplicates}</div>
+          <div style="color:#34d399;">Melhor: ${d.best}/64 · Média: ${d.mean.toFixed(1)}</div>
+        `;
+        chartTooltip.style.left = `${Math.min(rect.width - 190, Math.max(8, mx + 12))}px`;
+        chartTooltip.style.top = '12px';
+      });
+
+      chartCanvas.addEventListener('mouseleave', () => {
+        chartHoverIdx = -1;
+        chartTooltip.style.display = 'none';
+        drawEvolutionChart();
+      });
+
+      window.addEventListener('resize', () => {
+        drawBoard();
+        drawNeuralNetworkCanvas(nnCanvas, false);
+        drawEvolutionChart();
+        if (document.getElementById('nnModal').classList.contains('open')) {
+          drawNeuralNetworkCanvas(nnModalCanvas, true);
+        }
+      });
+    }
+
+    /* ========================================================================
+       14. INICIALIZAÇÃO
+       ======================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      initArchitectureLabUI();
+      initSimulation();
+      bindEvents();
+      updateAllUI();
+      requestAnimationFrame(mainLoop);
+    });
+  })();
+  </script>
+</body>
+</html>
